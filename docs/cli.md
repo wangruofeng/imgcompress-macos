@@ -1,6 +1,6 @@
 # CLI 命令行工具
 
-`imgcompress` 与 Mac App 复用 CompressionCore / ImageCodecs，共享 WebP 优先策略、透明度处理、内存调度、缓存及安全输出逻辑。源格式优先模式目前仅在 GUI 提供。CLIKit 仅负责参数、输入清单与结果呈现；核心不依赖终端或 AppKit。
+`imgcompress` 与 Mac App 复用 CompressionCore / ImageCodecs，共享 WebP 优先策略、透明度处理、内存调度、缓存及安全输出逻辑。两端提供相同的源格式优先与 WebP 无损编码策略。CLIKit 仅负责参数、输入清单与结果呈现；核心不依赖终端或 AppKit。
 
 ## 构建和安装
 
@@ -28,11 +28,17 @@ imgcompress ./images -o ./compressed -j 4 --recursive --json > result.json
 # 手动指定输出格式、质量、缩小宽度
 imgcompress ./images -o ./compressed --format webp --quality 80 --max-width 1920
 
+# 源格式优先，PNG 按画质有损优化并保留原尺寸
+imgcompress ./images -o ./compressed --format auto-source --quality 80
+
+# 固定 WebP 无损，保留原尺寸
+imgcompress ./images -o ./compressed --format webp --lossless
+
 # 名字以减号开头的输入
 imgcompress -o ./compressed -- -image.png
 ```
 
-参数详见 `imgcompress --help`。并发可选 1、2、4、8、16、24、32，默认 2；质量 1–100，默认 80；宽度 0 表示原始尺寸；输出格式 auto/webp/jpeg/png，默认 auto。
+参数详见 `imgcompress --help`。并发可选 1、2、4、8、16、24、32，默认 2；质量 1–100，默认 80；宽度 0 表示原始尺寸；输出格式 auto/auto-source/webp/jpeg/png，默认 auto。
 
 ## 批量和输出规则
 
@@ -43,7 +49,9 @@ imgcompress -o ./compressed -- -image.png
 - 自动尝试 WebP，包括透明图；无需缩小时，结果不比原文件小就保留原始字节。指定实际缩小时优先满足尺寸。JPEG 手动输出会将透明区域填白。
 - 一次最多 10000 个文件，每 200 个分段投递，共用引擎和并发/内存预算。单个坏图失败不会中断其他图片。输入目录不可读、路径不存在等清单错误在编码前终止。
 - 默认使用进程独立临时缓存，正常结束后清理，不与 GUI 共享工作目录。强制终止可能留下临时工作目录和已完成的输出；首版未提供优雅中断或断点续跑。
-- 暂不支持动画、AVIF、SVG、标准输入图片流和 WebP 无损开关。目录中的非候选扩展名被忽略，不计为失败；显式传入不支持的文件会报告失败。
+- `auto-source` 保留源格式。PNG 按画质量化颜色，忽略最大宽度，保留原尺寸和透明度。JPEG、WebP 仍按最大宽度设置处理。两种自动模式在无需缩小时，若结果未变小就保留原文件。
+- `--lossless` 仅与 `--format webp` 搭配，忽略最大宽度，保留解码后的 sRGB 8-bit 像素和原尺寸。重编码会移除元数据。
+- 暂不支持动画、AVIF、SVG 和标准输入图片流。目录中的非候选扩展名被忽略，不计为失败；显式传入不支持的文件会报告失败。
 
 ## 脚本集成
 

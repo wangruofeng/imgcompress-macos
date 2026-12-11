@@ -10,6 +10,15 @@ struct CLITests {
             #expect(throws: (any Error).self) { try CLIOptions(args) }
         }
         #expect(try CLIOptions(["-o", "out", "--", "-image.png"]).inputs == ["-image.png"])
+        let source = try CLIOptions(["a.png", "-o", "out", "--format", "auto-source"])
+        #expect(source.automaticFormatPreference == .source)
+        let lossless = try CLIOptions(["a.png", "-o", "out", "--lossless", "--format", "webp"])
+        #expect(lossless.lossless && lossless.automaticFormatPreference == nil)
+        for format in ["auto", "auto-source", "jpeg", "png"] {
+            #expect(throws: (any Error).self) {
+                try CLIOptions(["a.png", "-o", "out", "--format", format, "--lossless"])
+            }
+        }
     }
     @Test func directoryTraversalAndDeduplication() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
