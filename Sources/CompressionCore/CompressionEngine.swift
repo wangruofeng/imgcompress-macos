@@ -8,7 +8,7 @@ public enum CompressionError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidConfiguration: "并发、缓存或内存配置无效"
-        case .batchLimitExceeded: "单批最多 200 个任务"
+        case .batchLimitExceeded: "单批最多 \(CompressionEngine.maxBatchSize) 个任务"
         case let .memoryBudgetExceeded(required, available): "任务预计需要 \(required) 字节，超出预算 \(available)"
         }
     }
@@ -25,15 +25,26 @@ public struct EngineConfiguration: Sendable {
     }
 }
 
+public enum AutomaticFormatPreference: Sendable {
+    case webp, source
+}
+
 public struct CompressionRequest: Sendable {
     public let input: URL
     public let output: URL
     public let options: EncodeOptions
     public let useCache: Bool
-    public let automaticFormat: Bool
+    public let automaticFormatPreference: AutomaticFormatPreference?
+    public var automaticFormat: Bool { automaticFormatPreference != nil }
     public init(input: URL, output: URL, options: EncodeOptions = .init(), useCache: Bool = true, automaticFormat: Bool = false) {
+        self.init(input: input, output: output, options: options, useCache: useCache,
+                  automaticFormatPreference: automaticFormat ? .webp : nil)
+    }
+
+    public init(input: URL, output: URL, options: EncodeOptions = .init(), useCache: Bool = true,
+                automaticFormatPreference: AutomaticFormatPreference?) {
         self.input = input; self.output = output; self.options = options; self.useCache = useCache
-        self.automaticFormat = automaticFormat
+        self.automaticFormatPreference = automaticFormatPreference
     }
 }
 
@@ -74,6 +85,8 @@ private struct Flight {
 
 /// GUI / CLI 共用入口。输出必须不存在；错误不会覆盖原文件。
 public actor CompressionEngine {
+    public static let maxBatchSize = 500
+
     private let configuration: EngineConfiguration
     private let gate: ResourceGate
     private let inspectGate = ResourceGate(maxJobs: 2, budget: 8 << 20)
@@ -96,11 +109,17 @@ public actor CompressionEngine {
         await gate.setMaxJobs(count)
     }
 
+    /// 从当前占用数重新记录引擎的处理名额峰值。独占引擎的调用方可在批次开始前重置。
+    public func resetProcessingPeak() async { await gate.resetPeak() }
+
+    /// 自上次重置以来同时占用的处理名额峰值，包含缓存读取，排除独立的准备与导出阶段。
+    public var peakConcurrentJobs: Int { get async { await gate.peakActive } }
+
     /// 按原始顺序返回结果。单个坏文件不终止整批；调用方取消则停止继续投递。
     public func compressBatch(_ requests: [CompressionRequest],
         onEvent: @escaping @Sendable (Int, CompressionEvent) -> Void = { _, _ in },
         onResult: @escaping @Sendable (BatchItemResult) async -> Void = { _ in }) async throws -> [BatchItemResult] {
-        guard requests.count <= 200 else { throw CompressionError.batchLimitExceeded }
+        guard requests.count <= Self.maxBatchSize else { throw CompressionError.batchLimitExceeded }
         try Task.checkCancellation()
         let submissionLimit = await gate.maxJobs * 2
         return try await withThrowingTaskGroup(of: BatchItemResult.self) { group in
@@ -241,11 +260,17 @@ public actor CompressionEngine {
             let info = try NativeCodec.inspect(snapshot)
             let hash = try Files.digest(snapshot)
             let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-            let resolved = request.automaticFormat
-                ? AutomaticFormatPolicy.options(for: info, quality: request.options.quality, maxWidth: request.options.maxWidth)
-                : request.options
+            let resolved = request.automaticFormatPreference.map {
+                AutomaticFormatPolicy.options(for: info, quality: request.options.quality,
+                                              maxWidth: request.options.maxWidth, preference: $0)
+            } ?? request.options
             try resolved.validate()
-            let options = try encoder.encode(resolved) + Data("auto-v2-webp-\(request.automaticFormat)".utf8)
+            let policyKey: String
+            switch request.automaticFormatPreference {
+            case .source: policyKey = resolved.pngColorQuantization == true ? "auto-v1-optimize-png" : "auto-v2-source"
+            case .webp, nil: policyKey = "auto-v2-webp-\(request.automaticFormat)"
+            }
+            let options = try encoder.encode(resolved) + Data(policyKey.utf8)
             let key = Files.key(Data((hash + NativeCodec.version + String(request.useCache)).utf8) + options)
             return Prepared(snapshot: snapshot, key: key, info: info, options: resolved, automaticFormat: request.automaticFormat)
         } catch { try? FileManager.default.removeItem(at: snapshot); throw error }

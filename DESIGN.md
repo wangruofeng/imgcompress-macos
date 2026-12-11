@@ -1,9 +1,9 @@
 ---
-name: ImgCompress Native
+name: ImgCompress
 description: 沿用 macOS 原生控件的本地图片压缩与结果对比界面
 ---
 
-# Design System: ImgCompress Native
+# Design System: ImgCompress
 
 ## Overview
 

@@ -79,7 +79,10 @@ public enum NativeCodec {
         guard raster.width > 0, raster.height > 0, raster.width <= 40_000_000 / raster.height,
               raster.rgba.count == raster.width * raster.height * 4 else { throw CodecError.invalidImage }
         if options.format == .webp { try encodeWebP(raster, to: url, options: options); return }
-        guard let provider = CGDataProvider(data: Data(raster.rgba) as CFData),
+        let pixels = options.pngColorQuantization == true
+            ? try quantizePNGColors(raster.rgba, quality: options.quality)
+            : raster.rgba
+        guard let provider = CGDataProvider(data: Data(pixels) as CFData),
               let color = CGColorSpace(name: CGColorSpace.sRGB),
               let image = CGImage(width: raster.width, height: raster.height, bitsPerComponent: 8, bitsPerPixel: 32,
                                   bytesPerRow: raster.width * 4, space: color,
@@ -92,6 +95,23 @@ public enum NativeCodec {
         CGImageDestinationAddImage(destination, image,
             [kCGImageDestinationLossyCompressionQuality: Double(options.quality) / 100] as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { throw CodecError.encodingFailed }
+    }
+
+    private static func quantizePNGColors(_ pixels: [UInt8], quality: Int) throws -> [UInt8] {
+        let bits = 2 + 6 * quality * quality / 10_000
+        let levels = (1 << bits) - 1
+        let palette = (0...255).map { component in
+            let level = (component * levels + 127) / 255
+            return UInt8((level * 255 + levels / 2) / levels)
+        }
+        var result = pixels
+        for index in stride(from: 0, to: result.count, by: 4) {
+            if index.isMultiple(of: 262_144) { try Task.checkCancellation() }
+            result[index] = palette[Int(result[index])]
+            result[index + 1] = palette[Int(result[index + 1])]
+            result[index + 2] = palette[Int(result[index + 2])]
+        }
+        return result
     }
 
     private static func encodeWebP(_ raster: Raster, to url: URL, options: EncodeOptions) throws {

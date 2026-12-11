@@ -49,26 +49,25 @@ struct ComparisonView: View {
     @State private var images: PreviewImages?
     @State private var failure: String?
     @State private var retry = 0
-    @State private var mode = 0
+    @State private var showsSideBySide = false
     @State private var split = 0.5
     @State private var zoom = 1.0
     @State private var center = CGPoint(x: 0.5, y: 0.5)
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("原图与输出对比").font(.headline)
-                    Text(pair.input.lastPathComponent).font(.callout).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle).help(pair.input.path)
-                }
+                Text(pair.input.lastPathComponent).font(.headline)
+                    .lineLimit(1).truncationMode(.middle).help(pair.input.path)
                 Spacer(minLength: 16)
-                Picker("对比方式", selection: $mode) {
-                    Text("滑动对比").tag(0)
-                    Text("左右并排").tag(1)
-                }.pickerStyle(.segmented).frame(width: 200)
-                Button("关闭") { dismiss() }.keyboardShortcut(.cancelAction)
+                HStack(spacing: 6) {
+                    Text("滑动").accessibilityHidden(true)
+                    Toggle("并排对比", isOn: $showsSideBySide)
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                        .pointingHandOnHover()
+                    Text("并排").accessibilityHidden(true)
+                }.font(.callout)
             }.padding(20)
             Divider()
             if let images {
@@ -76,13 +75,13 @@ struct ComparisonView: View {
             } else if let failure {
                 VStack(spacing: 14) {
                     Image(systemName: "photo.badge.exclamationmark").font(.largeTitle).foregroundStyle(.secondary)
-                    Text("无法载入对比图片").font(.headline)
+                    Text("无法加载图片").font(.headline)
                     Text(failure).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Text("请确认原图和输出文件仍在原位置。").font(.callout).foregroundStyle(.secondary)
-                    Button("重新载入") { retry += 1 }
+                    Button("重试") { retry += 1 }
+                        .pointingHandOnHover()
                 }.padding(32).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ProgressView("正在载入对比图片…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView("加载中…").frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(minWidth: 740, minHeight: 540)
@@ -95,11 +94,11 @@ struct ComparisonView: View {
             HStack(alignment: .top, spacing: 20) {
                 caption("原图", image: images.original)
                 Spacer()
-                caption(pair.keptOriginal ? "输出 · 保留原文件" : "输出", image: images.output)
+                caption(pair.keptOriginal ? "结果 · 保留原图" : "结果", image: images.output)
             }.padding(.horizontal, 20).padding(.vertical, 12)
             Divider()
             Group {
-                if mode == 0 {
+                if !showsSideBySide {
                     ComparisonViewport(original: images.original.image, output: images.output.image,
                                        split: $split, zoom: zoom, center: $center)
                 } else {
@@ -112,28 +111,24 @@ struct ComparisonView: View {
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 18) {
-                    Picker("缩放", selection: $zoom) {
-                        Text("适应窗口").tag(1.0)
-                        Text("放大 2×").tag(2.0)
-                        Text("放大 4×").tag(4.0)
-                    }.frame(width: 190)
-                    Button("复位") { zoom = 1; center = CGPoint(x: 0.5, y: 0.5); split = 0.5 }
-                    if mode == 0 {
-                        Text("原图").font(.callout)
-                        Slider(value: $split, in: 0...1).accessibilityLabel("分割位置")
-                            .help("拖动滑块或图片中的分割线，查看同一区域的变化。")
-                        Text("输出").font(.callout)
-                    } else {
-                        Spacer()
-                        Text("两侧同步缩放与平移").font(.callout).foregroundStyle(.secondary)
-                    }
+            HStack(spacing: 18) {
+                Picker("缩放", selection: $zoom) {
+                    Text("适应窗口").tag(1.0)
+                    Text("2×").tag(2.0)
+                    Text("4×").tag(4.0)
                 }
-                Text("拖动图片平移；棋盘格表示透明区域。预览长边最多 2560 像素，缩放倍数相对适应窗口，不代表原始像素 1:1。")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    .help("源文件以当前磁盘内容为准；预览不改变图片文件。")
-            }.padding(16)
+                .frame(width: 175)
+                .help("缩放倍数以适应窗口为基准。放大后可拖动平移。")
+                Button("复位") { zoom = 1; center = CGPoint(x: 0.5, y: 0.5); split = 0.5 }
+                    .pointingHandOnHover()
+                    .disabled(zoom == 1 && center == CGPoint(x: 0.5, y: 0.5) && split == 0.5)
+                if !showsSideBySide {
+                    Slider(value: $split, in: 0...1).accessibilityLabel("分割位置")
+                        .help("调整原图与结果的分割位置。")
+                } else {
+                    Spacer()
+                }
+            }.padding(.horizontal, 16).padding(.vertical, 10)
         }
     }
     private func caption(_ title: String, image: PreviewImage) -> some View {
@@ -205,7 +200,7 @@ private struct ComparisonViewport: View {
                         .accessibilityHidden(true)
                 }
             }
-        }.coordinateSpace(name: "comparisonViewport").accessibilityElement(children: .ignore).accessibilityLabel(output == nil ? "图片预览" : "原图与输出滑动对比")
+        }.coordinateSpace(name: "comparisonViewport").accessibilityElement(children: .ignore).accessibilityLabel(output == nil ? "图片预览" : "原图与输出滑动")
     }
     private func canvas(_ image: CGImage, size: CGSize, viewport: CGSize, offset: CGSize) -> some View {
         Image(decorative: image, scale: 1).resizable().interpolation(.high)

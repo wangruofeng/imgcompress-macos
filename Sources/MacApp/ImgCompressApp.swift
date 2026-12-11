@@ -6,7 +6,7 @@ import AppKit
     @StateObject private var model = AppModel.shared
     @Environment(\.openWindow) private var openWindow
     var body: some Scene {
-        Window("ImgCompress Native", id: "main") {
+        Window("ImgCompress", id: "main") {
             ContentView(model: model)
                 .frame(minWidth: 860, minHeight: 580)
                 .onOpenURL { model.add([$0]) }
@@ -16,11 +16,11 @@ import AppKit
             CommandGroup(replacing: .newItem) {
                 Button("显示主窗口") { openWindow(id: "main") }.keyboardShortcut("n")
                 Button("添加图片…") { model.chooseImages() }.keyboardShortcut("o")
-                    .disabled(model.isRunning || model.isImporting)
+                    .disabled(!model.canRemove)
             }
             CommandGroup(replacing: .pasteboard) {
                 Button("粘贴图片") { model.paste() }.keyboardShortcut("v")
-                    .disabled(model.isRunning || model.isImporting)
+                    .disabled(!model.canRemove)
             }
         }
         Window("图片对比", id: "comparison") {
@@ -38,10 +38,11 @@ import AppKit
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let model = AppModel.shared
+        if model.isExporting { return .terminateCancel }
         guard model.isRunning else { return .terminateNow }
         let alert = NSAlert()
         alert.messageText = "图片仍在处理中"
-        alert.informativeText = "停止后会保留已经完成的图片。"
+        alert.informativeText = "退出会清除尚未导出的临时结果。"
         alert.addButton(withTitle: "继续处理"); alert.addButton(withTitle: "停止并退出")
         guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
         model.cancel()

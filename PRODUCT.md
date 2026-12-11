@@ -1,4 +1,4 @@
-# ImgCompress Native
+# ImgCompress
 
 ## 平台与技术栈
 macOS 原生应用；Swift 6、SwiftUI、AppKit，独立 CompressionCore 供后续 CLI 复用。用户已在本会话确认平台、技术方案和创建安装包。

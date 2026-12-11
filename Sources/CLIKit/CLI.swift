@@ -159,7 +159,7 @@ public enum CLI {
         }
         let start = ContinuousClock.now
         var items: [ItemReport] = []
-        // 分段投递以复用核心的 200 项批次边界；全程共用一个引擎与并发预算。
+        // 每段投递 200 项；全程共用一个引擎与并发预算。
         for offset in stride(from: 0, to: requests.count, by: 200) {
             let batch = Array(requests[offset..<min(offset + 200, requests.count)])
             for item in try await engine.compressBatch(batch) {

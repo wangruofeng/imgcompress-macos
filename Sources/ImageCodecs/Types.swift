@@ -11,14 +11,17 @@ public struct EncodeOptions: Codable, Hashable, Sendable {
     public var maxWidth: Int
     public var lossless: Bool
     public var webpMethod: Int
+    public var pngColorQuantization: Bool?
     public init(format: ImageFormat = .webp, quality: Int = 80, maxWidth: Int = 0,
-                lossless: Bool = false, webpMethod: Int = 4) {
+                lossless: Bool = false, webpMethod: Int = 4, pngColorQuantization: Bool = false) {
         self.format = format; self.quality = quality; self.maxWidth = maxWidth
         self.lossless = lossless; self.webpMethod = webpMethod
+        self.pngColorQuantization = pngColorQuantization ? true : nil
     }
     public func validate() throws {
         guard (0...100).contains(quality), maxWidth >= 0, (0...6).contains(webpMethod),
-              !lossless || (format == .webp && maxWidth == 0) else {
+              !lossless || (format == .webp && maxWidth == 0),
+              pngColorQuantization != true || (format == .png && maxWidth == 0) else {
             throw CodecError.invalidOptions
         }
     }

@@ -1,6 +1,6 @@
 # CLI 命令行工具
 
-`imgcompress` 与 Mac App 复用 CompressionCore / ImageCodecs，自动策略、透明度处理、内存调度、缓存及安全输出规则一致。CLIKit 仅负责参数、输入清单与结果呈现；核心不依赖终端或 AppKit。
+`imgcompress` 与 Mac App 复用 CompressionCore / ImageCodecs，共享 WebP 优先策略、透明度处理、内存调度、缓存及安全输出逻辑。源格式优先模式目前仅在 GUI 提供。CLIKit 仅负责参数、输入清单与结果呈现；核心不依赖终端或 AppKit。
 
 ## 构建和安装
 
@@ -11,7 +11,7 @@ mkdir -p "$HOME/.local/bin"
 install -m 755 .build/release/imgcompress "$HOME/.local/bin/imgcompress"
 ```
 
-将 `~/.local/bin` 加入 PATH 后可运行 `imgcompress --help`。运行需要 macOS 14+，构建依赖沿用 README；二进制静态链接 libwebp，无需安装 Homebrew。CLI 的首次交付不改变现有 GUI 0.2.1 Release。
+将 `~/.local/bin` 加入 PATH 后可运行 `imgcompress --help`。运行需要 macOS 14+，构建依赖沿用 README；二进制静态链接 libwebp，无需安装 Homebrew。CLI 可从源码构建，GUI 安装包只包含 App。
 
 ## 示例
 

@@ -163,6 +163,23 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
             if result.keptOriginal { #expect(try Data(contentsOf: result.output) == Data(contentsOf: source)) }
         }
     }
+    @Test(arguments: ImageFormat.allCases)
+    func automaticSourcePreservesDetectedFormatAndOnlyResizesJPEGAndWebP(format: ImageFormat) async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let png = try fixture(root, alpha: format != .jpeg)
+        let source = root.appendingPathComponent("misleading.jpg")
+        try NativeCodec.encode(NativeCodec.decode(png), to: source, options: .init(format: format))
+        let result = try await engine(root).compress(.init(
+            input: source, output: root.appendingPathComponent("result.auto"),
+            options: .init(maxWidth: 32), automaticFormatPreference: .source
+        ))
+        let sourceWidth = try NativeCodec.inspect(source).width
+        #expect(result.width == (format == .png ? sourceWidth : 32))
+        #expect(result.format == format)
+        #expect(result.output.pathExtension == format.fileExtension)
+        #expect(try NativeCodec.inspect(result.output).format == format)
+    }
+
     @Test func automaticWebPPreservesTransparentAlpha() async throws {
         let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
         // 带颜色纹理与透明梯度，确保覆盖实际 WebP 转换，而非更小 PNG 的正常回退。
@@ -221,6 +238,35 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
         #expect(try Data(contentsOf: input) == original)
         let fixed = try await core.compress(.init(input: input, output: root.appendingPathComponent("fixed.png"), options: .init(format: .png)))
         #expect(!fixed.keptOriginal && fixed.route == .encoded)
+        let optimized = try await core.compress(.init(input: input, output: root.appendingPathComponent("optimized.auto"), automaticFormatPreference: .source))
+        #expect(optimized.keptOriginal)
+        #expect(try Data(contentsOf: optimized.output) == original)
+    }
+
+    @Test func optimizesPNGAtQuality80WithoutChangingDimensionsOrAlpha() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let input = root.appendingPathComponent("photo.png")
+        var pixels = [UInt8]()
+        var seed: UInt32 = 42
+        for index in 0..<(256 * 256) {
+            for _ in 0..<3 {
+                seed = seed &* 1664525 &+ 1013904223
+                pixels.append(UInt8(truncatingIfNeeded: seed >> 24))
+            }
+            pixels.append(index.isMultiple(of: 8) ? 128 : 255)
+        }
+        try NativeCodec.encode(.init(rgba: pixels, width: 256, height: 256), to: input, options: .init(format: .png))
+        let result = try await engine(root).compress(.init(
+            input: input, output: root.appendingPathComponent("optimized.auto"),
+            options: .init(quality: 80, maxWidth: 32), automaticFormatPreference: .source
+        ))
+        #expect(result.format == .png && result.output.pathExtension == "png")
+        #expect(result.width == 256 && result.height == 256)
+        #expect(!result.keptOriginal && result.outputBytes < result.inputBytes)
+        let original = try NativeCodec.decode(input)
+        let output = try NativeCodec.decode(result.output)
+        #expect(output.rgba != original.rgba)
+        #expect(stride(from: 3, to: pixels.count, by: 4).allSatisfy { original.rgba[$0] == output.rgba[$0] })
     }
     @Test func adjustsConcurrencyWithoutDroppingMemoryLimit() async throws {
         let gate = ResourceGate(maxJobs: 1, budget: 100)
@@ -250,6 +296,9 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
         try await memoryWait.value
         #expect(await gate.active == 1)
         await gate.release(40)
+        #expect(await gate.peakActive == 2)
+        await gate.resetPeak()
+        #expect(await gate.peakActive == 0)
     }
     @Test func rejectsInvalidConcurrencyChanges() async throws {
         let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
