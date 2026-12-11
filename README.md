@@ -1,6 +1,16 @@
 # ImgCompress Native
 
-独立 macOS 原生图片压缩项目。当前交付 **共享压缩核心与性能基线**，尚无图形界面；未来 macOS GUI 和 CLI 调用同一个 `CompressionCore`。
+独立 macOS 原生图片压缩项目。已提供 **原生 Mac App、共享压缩核心与性能基线**。GUI 直接调用 `CompressionCore`，后续 CLI 可复用同一份逻辑。
+
+## 安装与使用
+
+本地安装包位于 `dist/ImgCompress-Native-0.1.0-macos-arm64.dmg`，同时提供 ZIP 和 `.app`。要求 macOS 14+、Apple Silicon（M 系列）；实际验证平台为 macOS 15.7.7。
+
+打开 DMG，将 **ImgCompress Native.app** 拖入 **Applications**。安装和运行不需要 Xcode 或 Homebrew。
+
+当前使用 ad-hoc 签名，未经过 Apple 公证。若系统阻止首次打开，请确认来源后在「系统设置 → 隐私与安全性」选择「仍要打开」。
+
+拖入图片或按 ⌘O 添加，设置格式后开始处理。⌘V 可粘贴图片。首次处理时选择输出目录；每批新建结果文件夹，重名自动编号。静态 JPEG/PNG/WebP 支持已实现，动画、AVIF、SVG 尚未支持。
 
 ## 构建与测试
 
@@ -10,15 +20,16 @@
 ./scripts/bootstrap-webp.sh
 ./scripts/swift.sh build -c release
 ./scripts/swift.sh test -c release
+./scripts/package-app.sh
 ```
 
-首次 bootstrap 下载 SHA-256 校验过的 libwebp 1.6.0 源码并编译静态库。生成程序不需要用户安装 Homebrew / WebP；本阶段不制作 App 安装包。部署目标为 macOS 14，实际验证平台见性能报告。沙盒执行器需要时可对 SwiftPM 添加 `--disable-sandbox`，这不是应用运行设置。
+首次 bootstrap 下载 SHA-256 校验过的 libwebp 1.6.0 源码并编译静态库。生成程序不需要用户安装 Homebrew / WebP；安装包由 `scripts/package-app.sh` 生成。部署目标为 macOS 14，实际验证平台见性能报告。沙盒执行器需要时可对 SwiftPM 添加 `--disable-sandbox`，这不是应用运行设置。
 
 ## 当前能力
 
 - 静态 JPEG / PNG / WebP 转换、质量控制、等比例缩小、不放大。
 - WebP 无损编码、方向归一化、sRGB 8-bit 输出、JPEG 白底。
-- 默认两路编码、512 MiB 估算工作内存预算，超限明确拒绝。
+- 核心默认两路编码、512 MiB 估算工作内存预算；GUI 按设备内存选取 512–1536 MiB，超限明确拒绝。
 - 内容缓存、在途任务去重、损坏缓存重建、默认 512 MiB 缓存限额。
 - 不覆盖原图或已有输出，结构化进度与结果供 GUI / CLI 使用。
 
@@ -52,6 +63,6 @@ python3 scripts/benchmark.py --legacy /path/to/original/imgcompress
 
 对照脚本只读加载旧项目已安装的 `@jsquash/webp`，需要 Node.js。编码基线使用相同 RGBA 和参数；WASM 在 Node 中运行，不代表旧版 WebView 端到端。原生完整流水线、缓存命中、重复批次单独报告，不能混合宣传倍率。
 
-项目结构：`Sources/ImageCodecs` 编解码，`Sources/CompressionCore` 调度与文件服务，`Sources/CompressionBench` 基准工具，`Tests` 正确性验证，`benchmarks` 原始结果。
+项目结构：`Sources/MacApp` 原生界面，`Sources/ImageCodecs` 编解码，`Sources/CompressionCore` 调度与文件服务，`Sources/CompressionBench` 基准工具，`Tests` 正确性验证，`benchmarks` 原始结果。
 
-[性能基线](benchmarks/latest.md) · [技术设计](docs/design.md) · [实施计划](docs/implementation-plan.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
+[App 验收与截图](docs/app-verification.md) · [性能基线](benchmarks/latest.md) · [技术设计](docs/design.md) · [实施计划](docs/implementation-plan.md) · [第三方许可](THIRD_PARTY_NOTICES.md)

@@ -5,3 +5,5 @@
 benchmarks/work/
 *.xcuserstate
 __pycache__/
+dist/
+.impeccable/review/

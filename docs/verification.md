@@ -1,5 +1,7 @@
 # 第一阶段验收记录
 
+此文件为核心阶段历史记录；后续原生应用验收见 [Mac App 验收](app-verification.md)。
+
 日期：2026-12-11（北京时间）。目录：独立 `imgcompress-macos` 仓库。
 
 - 工具链：Xcode 26.3（17C519）/ Swift 6.2.4；实际运行 macOS 15.7.7、arm64。

@@ -85,7 +85,8 @@ public actor CompressionEngine {
 
     /// 按原始顺序返回结果。单个坏文件不终止整批；调用方取消则停止继续投递。
     public func compressBatch(_ requests: [CompressionRequest],
-        onEvent: @escaping @Sendable (Int, CompressionEvent) -> Void = { _, _ in }) async throws -> [BatchItemResult] {
+        onEvent: @escaping @Sendable (Int, CompressionEvent) -> Void = { _, _ in },
+        onResult: @escaping @Sendable (BatchItemResult) async -> Void = { _ in }) async throws -> [BatchItemResult] {
         guard requests.count <= 200 else { throw CompressionError.batchLimitExceeded }
         try Task.checkCancellation()
         return try await withThrowingTaskGroup(of: BatchItemResult.self) { group in
@@ -105,6 +106,7 @@ public actor CompressionEngine {
             var results: [BatchItemResult] = []
             while let result = try await group.next() {
                 results.append(result)
+                await onResult(result)
                 try Task.checkCancellation()
                 if next < requests.count { submit(next); next += 1 }
             }
