@@ -144,6 +144,122 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
             Issue.record("单文件失败没有被正确隔离"); return
         }
     }
+    @Test(arguments: ImageFormat.allCases)
+    func automaticFormatUsesContentAndKeepsSizeBound(format: ImageFormat) async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let png = try fixture(root, alpha: format != .jpeg)
+        let source = root.appendingPathComponent("misleading.jpg")
+        try NativeCodec.encode(NativeCodec.decode(png), to: source, options: .init(format: format))
+        let core = try engine(root)
+        for index in 0..<2 {
+            let result = try await core.compress(.init(input: source, output: root.appendingPathComponent("out\(index).auto"), automaticFormat: true))
+            #expect(result.format == (result.keptOriginal ? format : .webp))
+            #expect(result.output.pathExtension == result.format.fileExtension)
+            #expect(try NativeCodec.inspect(result.output).format == result.format)
+            #expect(result.outputBytes <= result.inputBytes)
+            if index == 1 { #expect(result.route == .cacheHit) }
+            let original = try NativeCodec.decode(source), output = try NativeCodec.decode(result.output)
+            #expect(stride(from: 3, to: original.rgba.count, by: 4).allSatisfy { original.rgba[$0] == output.rgba[$0] })
+            if result.keptOriginal { #expect(try Data(contentsOf: result.output) == Data(contentsOf: source)) }
+        }
+    }
+    @Test func automaticWebPPreservesTransparentAlpha() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        // 带颜色纹理与透明梯度，确保覆盖实际 WebP 转换，而非更小 PNG 的正常回退。
+        var bytes = [UInt8](repeating: 0, count: 128 * 64 * 4)
+        var seed: UInt32 = 42
+        for pixel in 0..<(128 * 64) {
+            for channel in 0..<3 {
+                seed = seed &* 1664525 &+ 1013904223
+                bytes[pixel * 4 + channel] = UInt8(truncatingIfNeeded: seed >> 24)
+            }
+            bytes[pixel * 4 + 3] = UInt8((pixel % 128) * 2)
+        }
+        let input = root.appendingPathComponent("alpha.png")
+        try NativeCodec.encode(.init(rgba: bytes, width: 128, height: 64), to: input, options: .init(format: .png))
+        let result = try await engine(root).compress(.init(input: input, output: root.appendingPathComponent("transparent.auto"), automaticFormat: true))
+        #expect(result.format == .webp && !result.keptOriginal)
+        #expect(result.outputBytes < result.inputBytes)
+        let before = try NativeCodec.decode(input), after = try NativeCodec.decode(result.output)
+        #expect(stride(from: 3, to: before.rgba.count, by: 4).allSatisfy { before.rgba[$0] == after.rgba[$0] })
+    }
+    @Test func automaticKeepsOriginalWhenWebPSizeIsEqual() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let input = root.appendingPathComponent("white.webp")
+        try NativeCodec.encode(.init(rgba: [255, 255, 255, 255], width: 1, height: 1), to: input, options: .init(format: .webp))
+        let core = try engine(root)
+        let fixed = try await core.compress(.init(input: input, output: root.appendingPathComponent("fixed.webp")))
+        #expect(fixed.outputBytes == fixed.inputBytes)
+        let automatic = try await core.compress(.init(input: input, output: root.appendingPathComponent("auto.auto"), automaticFormat: true))
+        #expect(automatic.keptOriginal && automatic.format == .webp && automatic.route == .encoded)
+        #expect(try Data(contentsOf: automatic.output) == Data(contentsOf: input))
+    }
+    @Test func automaticResizeIsNotReplacedByOriginal() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let input = try fixture(root)
+        let result = try await engine(root).compress(.init(input: input, output: root.appendingPathComponent("resized.auto"),
+                                                          options: .init(maxWidth: 32), automaticFormat: true))
+        #expect(result.width == 32 && !result.keptOriginal)
+        #expect(try NativeCodec.inspect(result.output).width == 32)
+    }
+    @Test func automaticRetainsOriginalAndStillRefusesOverwrite() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let input = root.appendingPathComponent("tiny.png")
+        // 1×1 半透明 PNG，仅 70 字节；WebP 容器与透明数据反而更大。
+        try Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOo1nVuAAADfgFs8Y3y6wAAAABJRU5ErkJggg==")!.write(to: input)
+        let original = try Data(contentsOf: input)
+        let core = try engine(root)
+        let result = try await core.compress(.init(input: input, output: root.appendingPathComponent("copy.auto"), automaticFormat: true))
+        #expect(result.keptOriginal && result.format == .png && result.output.pathExtension == "png")
+        #expect(try Data(contentsOf: result.output) == original)
+        let cached = try await core.compress(.init(input: input, output: root.appendingPathComponent("cached.auto"), automaticFormat: true))
+        #expect(cached.route == .cacheHit && cached.keptOriginal && cached.format == .png)
+        #expect(try Data(contentsOf: cached.output) == original)
+        await #expect(throws: (any Error).self) {
+            try await core.compress(.init(input: input, output: root.appendingPathComponent("tiny.auto"), automaticFormat: true))
+        }
+        #expect(try Data(contentsOf: input) == original)
+        let fixed = try await core.compress(.init(input: input, output: root.appendingPathComponent("fixed.png"), options: .init(format: .png)))
+        #expect(!fixed.keptOriginal && fixed.route == .encoded)
+    }
+    @Test func adjustsConcurrencyWithoutDroppingMemoryLimit() async throws {
+        let gate = ResourceGate(maxJobs: 1, budget: 100)
+        try await gate.acquire(40)
+        let waiting = Task { try await gate.acquire(40) }
+        for _ in 0..<100 {
+            if await gate.queue.count == 1 { break }
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        #expect(await gate.active == 1)
+        #expect(await gate.queue.count == 1)
+        await gate.setMaxJobs(2)
+        try await waiting.value
+        #expect(await gate.active == 2)
+        let memoryWait = Task { try await gate.acquire(40) }
+        await gate.setMaxJobs(4)
+        for _ in 0..<100 {
+            if await gate.queue.count == 1 { break }
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        #expect(await gate.active == 2)
+        #expect(await gate.queue.count == 1)
+        await gate.setMaxJobs(1)
+        await gate.release(40)
+        #expect(await gate.active == 1)
+        await gate.release(40)
+        try await memoryWait.value
+        #expect(await gate.active == 1)
+        await gate.release(40)
+    }
+    @Test func rejectsInvalidConcurrencyChanges() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let core = try engine(root)
+        for value in [0, -1, 33] {
+            await #expect(throws: CompressionError.self) { try await core.setMaxConcurrentJobs(value) }
+        }
+        try await core.setMaxConcurrentJobs(32)
+        try await core.setMaxConcurrentJobs(1)
+    }
     @Test func gateCancellationDoesNotLeakReservation() async throws {
         let gate = ResourceGate(maxJobs: 1, budget: 100)
         try await gate.acquire(80)

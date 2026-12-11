@@ -1,4 +1,5 @@
 import Foundation
+import ImageCodecs
 
 struct Artifact: Codable, Sendable {
     let url: URL
@@ -6,6 +7,8 @@ struct Artifact: Codable, Sendable {
     let width: Int
     let height: Int
     let bytes: Int
+    let format: ImageFormat
+    let keptOriginal: Bool
 }
 
 /// 每个 Engine 使用独立缓存目录；跨进程共享锁在 CLI 产品阶段实现。
@@ -27,7 +30,7 @@ actor DiskCache {
         }
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: json.path)
         guard (try? FileManager.default.copyItem(at: blob, to: local)) != nil else { return nil }
-        return Artifact(url: local, digest: saved.digest, width: saved.width, height: saved.height, bytes: saved.bytes)
+        return Artifact(url: local, digest: saved.digest, width: saved.width, height: saved.height, bytes: saved.bytes, format: saved.format, keptOriginal: saved.keptOriginal)
     }
     func store(_ artifact: Artifact, key: String) throws {
         guard artifact.bytes <= limit else { return }

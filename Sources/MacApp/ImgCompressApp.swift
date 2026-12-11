@@ -23,6 +23,11 @@ import AppKit
                     .disabled(model.isRunning || model.isImporting)
             }
         }
+        Window("图片对比", id: "comparison") {
+            if let pair = model.comparisonPair { ComparisonView(pair: pair).id(pair) }
+        }
+        .defaultSize(width: 1080, height: 760)
+        .windowResizability(.contentMinSize)
     }
 }
 

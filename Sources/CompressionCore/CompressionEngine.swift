@@ -30,8 +30,10 @@ public struct CompressionRequest: Sendable {
     public let output: URL
     public let options: EncodeOptions
     public let useCache: Bool
-    public init(input: URL, output: URL, options: EncodeOptions = .init(), useCache: Bool = true) {
+    public let automaticFormat: Bool
+    public init(input: URL, output: URL, options: EncodeOptions = .init(), useCache: Bool = true, automaticFormat: Bool = false) {
         self.input = input; self.output = output; self.options = options; self.useCache = useCache
+        self.automaticFormat = automaticFormat
     }
 }
 
@@ -45,6 +47,8 @@ public struct CompressionResult: Codable, Sendable {
     public let outputBytes: Int
     public let route: ProcessingRoute
     public let elapsedMilliseconds: Double
+    public let format: ImageFormat
+    public let keptOriginal: Bool
 }
 
 public enum BatchItemResult: Sendable {
@@ -59,6 +63,8 @@ private struct Prepared: Sendable {
     let snapshot: URL
     let key: String
     let info: ImageInfo
+    let options: EncodeOptions
+    let automaticFormat: Bool
 }
 private struct Flight {
     let id: UUID
@@ -83,12 +89,20 @@ public actor CompressionEngine {
         self.cache = try DiskCache(directory: configuration.workspace.appendingPathComponent("cache"), limit: configuration.cacheLimit)
     }
 
+    /// 调整编码并发上限；不清除缓存。降低上限时，已运行任务完成后再释放容量。
+    /// GUI 在批次之间调用；CLI 可使用相同接口。内存预算仍独立约束实际并发。
+    public func setMaxConcurrentJobs(_ count: Int) async throws {
+        guard (1...32).contains(count) else { throw CompressionError.invalidConfiguration }
+        await gate.setMaxJobs(count)
+    }
+
     /// 按原始顺序返回结果。单个坏文件不终止整批；调用方取消则停止继续投递。
     public func compressBatch(_ requests: [CompressionRequest],
         onEvent: @escaping @Sendable (Int, CompressionEvent) -> Void = { _, _ in },
         onResult: @escaping @Sendable (BatchItemResult) async -> Void = { _ in }) async throws -> [BatchItemResult] {
         guard requests.count <= 200 else { throw CompressionError.batchLimitExceeded }
         try Task.checkCancellation()
+        let submissionLimit = await gate.maxJobs * 2
         return try await withThrowingTaskGroup(of: BatchItemResult.self) { group in
             var next = 0
             func submit(_ index: Int) {
@@ -100,7 +114,7 @@ public actor CompressionEngine {
                     catch { return .failure(index: index, message: error.localizedDescription) }
                 }
             }
-            for _ in 0..<min(requests.count, configuration.maxConcurrentJobs * 2) {
+            for _ in 0..<min(requests.count, submissionLimit) {
                 submit(next); next += 1
             }
             var results: [BatchItemResult] = []
@@ -159,7 +173,7 @@ public actor CompressionEngine {
                         artifact = hit
                         route = .cacheHit
                     } else {
-                        artifact = try Self.run(prepared, options: request.options, root: root)
+                        artifact = try Self.run(prepared, options: prepared.options, root: root)
                         route = .encoded
                         if request.useCache {
                             // 缓存是可丢弃的优化；缓存写失败不让成功编码失败。
@@ -183,7 +197,10 @@ public actor CompressionEngine {
             do {
                 try Task.checkCancellation()
                 onEvent(.exporting)
-                let output = request.output
+                // 自动模式以真实内容的格式为准；调用方为每个任务预留唯一文件名主体。
+                let output = request.automaticFormat
+                    ? request.output.deletingPathExtension().appendingPathExtension(artifact.format.fileExtension)
+                    : request.output
                 let export = Task.detached { try Files.export(artifact.url, to: output) }
                 try await withTaskCancellationHandler { try await export.value } onCancel: { export.cancel() }
                 release(key, artifact: artifact)
@@ -191,7 +208,8 @@ public actor CompressionEngine {
                 let duration = start.duration(to: .now).components
                 return CompressionResult(output: output, width: artifact.width, height: artifact.height,
                     inputBytes: prepared.info.bytes, outputBytes: artifact.bytes, route: joined ? .coalesced : route,
-                    elapsedMilliseconds: Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15)
+                    elapsedMilliseconds: Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15,
+                    format: artifact.format, keptOriginal: artifact.keptOriginal)
             } catch { release(key, artifact: artifact); throw error }
         } catch {
             // 成功编码后的导出异常已经释放；失败的共享任务在这里释放。
@@ -223,9 +241,13 @@ public actor CompressionEngine {
             let info = try NativeCodec.inspect(snapshot)
             let hash = try Files.digest(snapshot)
             let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-            let options = try encoder.encode(request.options)
+            let resolved = request.automaticFormat
+                ? AutomaticFormatPolicy.options(for: info, quality: request.options.quality, maxWidth: request.options.maxWidth)
+                : request.options
+            try resolved.validate()
+            let options = try encoder.encode(resolved) + Data("auto-v2-webp-\(request.automaticFormat)".utf8)
             let key = Files.key(Data((hash + NativeCodec.version + String(request.useCache)).utf8) + options)
-            return Prepared(snapshot: snapshot, key: key, info: info)
+            return Prepared(snapshot: snapshot, key: key, info: info, options: resolved, automaticFormat: request.automaticFormat)
         } catch { try? FileManager.default.removeItem(at: snapshot); throw error }
     }
 
@@ -241,7 +263,19 @@ public actor CompressionEngine {
             guard info.width == raster.width, info.height == raster.height, info.format == options.format else {
                 throw CodecError.encodingFailed
             }
-            return Artifact(url: url, digest: try Files.digest(url), width: info.width, height: info.height, bytes: info.bytes)
+            // 无需缩小且重新编码没有收益时，完整保留原文件（包括其色彩与元数据）。
+            let source = prepared.info
+            let orientedWidth = (5...8).contains(source.orientation) ? source.height : source.width
+            let orientedHeight = (5...8).contains(source.orientation) ? source.width : source.height
+            let noResize = options.maxWidth == 0 || options.maxWidth >= orientedWidth
+            if prepared.automaticFormat && noResize && info.bytes >= source.bytes {
+                try FileManager.default.removeItem(at: url)
+                try FileManager.default.copyItem(at: prepared.snapshot, to: url)
+                return Artifact(url: url, digest: try Files.digest(url), width: orientedWidth, height: orientedHeight,
+                                bytes: source.bytes, format: source.format, keptOriginal: true)
+            }
+            return Artifact(url: url, digest: try Files.digest(url), width: info.width, height: info.height,
+                            bytes: info.bytes, format: info.format, keptOriginal: false)
         } catch { try? FileManager.default.removeItem(at: url); throw error }
     }
 }

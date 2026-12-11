@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version=0.1.0
+version=0.2.1
 arch=$(uname -m)
 name='ImgCompress Native'
 app="$PWD/dist/$name.app"
@@ -25,7 +25,7 @@ info={
  'CFBundleExecutable':'ImgCompressNative',
  'CFBundlePackageType':'APPL',
  'CFBundleShortVersionString':os.environ['APP_VERSION'],
- 'CFBundleVersion':'1',
+ 'CFBundleVersion':'4',
  'CFBundleIconFile':'AppIcon',
  'CFBundleDevelopmentRegion':'zh_CN',
  'CFBundleLocalizations':['zh_CN'],

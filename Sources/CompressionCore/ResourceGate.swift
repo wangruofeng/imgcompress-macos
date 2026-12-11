@@ -2,12 +2,13 @@ import Foundation
 
 /// 同时约束图片数和估算工作内存；等待期间不持有像素缓冲区。
 actor ResourceGate {
-    let maxJobs: Int
+    private(set) var maxJobs: Int
     let budget: Int
     var active = 0
     var bytes = 0
     var queue: [UUID] = []
     init(maxJobs: Int, budget: Int) { self.maxJobs = maxJobs; self.budget = budget }
+    func setMaxJobs(_ value: Int) { maxJobs = value }
     func acquire(_ requested: Int) async throws {
         guard requested <= budget else { throw CompressionError.memoryBudgetExceeded(requested, budget) }
         let ticket = UUID()

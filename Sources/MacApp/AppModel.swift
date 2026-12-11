@@ -4,12 +4,21 @@ import CompressionCore
 import ImageCodecs
 import UniformTypeIdentifiers
 
+enum OutputSelection: String, CaseIterable, Identifiable {
+    case automatic, webp, jpeg, png
+    var id: String { rawValue }
+    var fixedFormat: ImageFormat? { ImageFormat(rawValue: rawValue) }
+}
+
 enum ItemState { case ready, processing, done, failed, cancelled }
 struct QueueItem: Identifiable {
     let id = UUID()
     let input: URL
     var bytes: Int = 0
     var dimensions = ""
+    var inputFormat: ImageFormat?
+    var resultFormat: ImageFormat?
+    var keptOriginal = false
     var valid = false
     var state: ItemState = .ready
     var message = "等待处理"
@@ -20,11 +29,20 @@ struct QueueItem: Identifiable {
 
 @MainActor final class AppModel: ObservableObject {
     static let shared = AppModel()
+    static let concurrencyChoices = [1, 2, 4, 8, 16, 24, 32]
+    @Published var comparisonPair: ComparisonPair?
     @Published var items: [QueueItem] = []
-    @Published var format: ImageFormat = .webp
+    @Published var format: OutputSelection = .automatic
     @Published var quality = 80.0
     @Published var maxWidth = 0
     @Published var lossless = false
+    @Published var concurrentJobs = 2 {
+        didSet {
+            if Self.concurrencyChoices.contains(concurrentJobs) { preferences?.set(concurrentJobs, forKey: "concurrentJobs") }
+        }
+    }
+    @Published private(set) var batchDuration: Duration?
+    @Published private(set) var batchConcurrentJobs: Int?
     @Published var outputFolder: URL?
     @Published var lastBatchFolder: URL?
     @Published var isRunning = false
@@ -33,10 +51,14 @@ struct QueueItem: Identifiable {
     @Published var alert: String?
     @Published var summary = "图片仅在本机处理，原文件保持不变。"
     private var work: Task<Void, Never>?
+    private let preferences: UserDefaults?
     private let workspace: URL
     private let engine: CompressionEngine?
 
-    init() {
+    init(preferences: UserDefaults? = .standard) {
+        self.preferences = preferences
+        let savedJobs = preferences?.integer(forKey: "concurrentJobs") ?? 0
+        concurrentJobs = Self.concurrencyChoices.contains(savedJobs) ? savedJobs : 2
         workspace = FileManager.default.temporaryDirectory.appendingPathComponent("ImgCompressNative-" + UUID().uuidString)
         do {
             let budget = max(512 << 20, min(1536 << 20, Int(ProcessInfo.processInfo.physicalMemory / 8)))
@@ -50,6 +72,14 @@ struct QueueItem: Identifiable {
     var completedInputBytes: Int { items.filter { $0.state == .done }.reduce(0) { $0 + $1.bytes } }
     var completedOutputBytes: Int { items.reduce(0) { $0 + ($1.outputBytes ?? 0) } }
     static func bytes(_ value: Int) -> String { ByteCountFormatter.string(fromByteCount: Int64(value), countStyle: .file) }
+
+    var batchTimingText: String? {
+        guard let batchDuration, let batchConcurrentJobs else { return nil }
+        let parts = batchDuration.components
+        let seconds = Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+        let elapsed = seconds < 1 ? "\(max(1, Int((seconds * 1000).rounded()))) 毫秒" : String(format: "%.2f 秒", seconds)
+        return "本次总耗时 \(elapsed) · 并发上限 \(batchConcurrentJobs)"
+    }
 
     func chooseImages() {
         guard !isRunning && !isImporting else { return }
@@ -83,7 +113,8 @@ struct QueueItem: Identifiable {
                     var item = QueueItem(input: url)
                     do {
                         let info = try NativeCodec.inspect(url)
-                        item.valid = true; item.bytes = info.bytes; item.dimensions = "\(info.width) × \(info.height)"
+                        item.valid = true; item.bytes = info.bytes; item.inputFormat = info.format
+                        item.dimensions = (5...8).contains(info.orientation) ? "\(info.height) × \(info.width)" : "\(info.width) × \(info.height)"
                     } catch { item.state = .failed; item.message = error.localizedDescription }
                     return item
                 }
@@ -93,12 +124,12 @@ struct QueueItem: Identifiable {
             summary = "已添加 \(validCount) 张可处理图片。"
         }
     }
-    func paste() {
+    func paste(from pasteboard: NSPasteboard = .general) {
         guard !isRunning && !isImporting else { return }
-        if let urls = NSPasteboard.general.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
             add(urls); return
         }
-        if let data = NSPasteboard.general.data(forType: .png) ?? NSPasteboard.general.data(forType: .tiff),
+        if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff),
            let bitmap = NSBitmapImageRep(data: data), let png = bitmap.representation(using: .png, properties: [:]) {
             do {
                 let file = workspace.appendingPathComponent("剪贴板-\(UUID().uuidString.prefix(8)).png")
@@ -106,7 +137,7 @@ struct QueueItem: Identifiable {
             } catch { alert = error.localizedDescription }
         } else { alert = "剪贴板中没有图片或图片文件。" }
     }
-    func clear() { guard !isRunning && !isImporting else { return }; items.removeAll(); summary = "图片仅在本机处理，原文件保持不变。" }
+    func clear() { guard !isRunning && !isImporting else { return }; items.removeAll(); batchDuration = nil; batchConcurrentJobs = nil; summary = "图片仅在本机处理，原文件保持不变。" }
     func remove(_ id: UUID) { guard !isRunning else { return }; items.removeAll { $0.id == id } }
     func cancel() { isCancelling = true; summary = "正在停止，当前编码完成后退出。"; work?.cancel() }
     func waitForCompletion() async { await work?.value }
@@ -123,26 +154,33 @@ struct QueueItem: Identifiable {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
             lastBatchFolder = folder
             let effectiveLossless = format == .webp && lossless
-            let options = EncodeOptions(format: format, quality: Int(quality), maxWidth: effectiveLossless ? 0 : maxWidth, lossless: effectiveLossless)
+            let options = EncodeOptions(format: format.fixedFormat ?? .webp, quality: Int(quality), maxWidth: effectiveLossless ? 0 : maxWidth, lossless: effectiveLossless)
             var used = Set<String>()
             let selected = items.filter(\.valid)
             let ids = selected.map(\.id)
             let requests = selected.map { item in
                 let stem = item.input.deletingPathExtension().lastPathComponent
-                var name = stem + "." + format.fileExtension
+                // 自动格式为每个输入预留独立名称主体，跨格式同名也不会产生冲突。
+                let extensionName = format.fixedFormat?.fileExtension ?? "auto"
+                var name = stem + "." + extensionName
                 var number = 2
                 while !used.insert(name.lowercased()).inserted {
-                    name = "\(stem)-\(number).\(format.fileExtension)"; number += 1
+                    name = "\(stem)-\(number).\(extensionName)"; number += 1
                 }
-                return CompressionRequest(input: item.input, output: folder.appendingPathComponent(name), options: options)
+                return CompressionRequest(input: item.input, output: folder.appendingPathComponent(name), options: options, automaticFormat: format == .automatic)
             }
             for index in items.indices where items[index].valid {
                 items[index].state = .ready; items[index].message = "等待处理"
                 items[index].output = nil; items[index].outputBytes = nil; items[index].milliseconds = nil
+                items[index].resultFormat = nil; items[index].keptOriginal = false
             }
+            batchDuration = nil; batchConcurrentJobs = concurrentJobs
+            let jobs = concurrentJobs
+            let started = ContinuousClock.now
             isRunning = true; isCancelling = false; summary = "正在处理 \(ids.count) 张图片…"
             work = Task {
                 do {
+                    try await engine.setMaxConcurrentJobs(jobs)
                     _ = try await engine.compressBatch(requests, onEvent: { [weak self] index, event in
                         Task { @MainActor in self?.receive(event, id: ids[index]) }
                     }, onResult: { [weak self] result in
@@ -156,6 +194,7 @@ struct QueueItem: Identifiable {
                     }
                     summary = error is CancellationError ? "已停止，完成的图片已保留。" : error.localizedDescription
                 }
+                batchDuration = started.duration(to: .now)
                 isRunning = false; isCancelling = false
             }
         } catch { alert = "无法创建结果文件夹：\(error.localizedDescription)" }
@@ -179,6 +218,7 @@ struct QueueItem: Identifiable {
             items[index].state = .done; items[index].message = "已完成"
             items[index].output = value.output; items[index].outputBytes = value.outputBytes
             items[index].milliseconds = value.elapsedMilliseconds
+            items[index].resultFormat = value.format; items[index].keptOriginal = value.keptOriginal
         case .failure(_, let message): items[index].state = .failed; items[index].message = message
         }
     }

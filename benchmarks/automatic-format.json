@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-11",
+  "method": "顺序执行，每种模式 1 次预热、3 次独立冷缓存。质量 80，原始尺寸；合成样本不代表真实图片全集。auto 保留源格式，WebP 有损，输出质量语义不同。",
+  "records": [
+    {
+      "sample": "照片.jpg",
+      "mode": "auto",
+      "warmup": {
+        "elapsedMilliseconds": 93.11375,
+        "format": "jpeg",
+        "height": 1000,
+        "inputBytes": 793316,
+        "keptOriginal": false,
+        "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-auto-0/out.jpg",
+        "outputBytes": 650363,
+        "route": "encoded",
+        "width": 1600
+      },
+      "runs": [
+        {
+          "elapsedMilliseconds": 61.6725,
+          "format": "jpeg",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-auto-1/out.jpg",
+          "outputBytes": 650363,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 55.702292,
+          "format": "jpeg",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-auto-2/out.jpg",
+          "outputBytes": 650363,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 59.744209,
+          "format": "jpeg",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-auto-3/out.jpg",
+          "outputBytes": 650363,
+          "route": "encoded",
+          "width": 1600
+        }
+      ],
+      "medianMilliseconds": 59.744209
+    },
+    {
+      "sample": "照片.jpg",
+      "mode": "webp",
+      "warmup": {
+        "elapsedMilliseconds": 137.003792,
+        "format": "webp",
+        "height": 1000,
+        "inputBytes": 793316,
+        "keptOriginal": false,
+        "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-webp-0/out.webp",
+        "outputBytes": 240728,
+        "route": "encoded",
+        "width": 1600
+      },
+      "runs": [
+        {
+          "elapsedMilliseconds": 143.421875,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-webp-1/out.webp",
+          "outputBytes": 240728,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 142.673,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-webp-2/out.webp",
+          "outputBytes": 240728,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 144.500708,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%85%A7%E7%89%87-webp-3/out.webp",
+          "outputBytes": 240728,
+          "route": "encoded",
+          "width": 1600
+        }
+      ],
+      "medianMilliseconds": 143.421875
+    },
+    {
+      "sample": "网页.webp",
+      "mode": "auto",
+      "warmup": {
+        "elapsedMilliseconds": 104.572583,
+        "format": "webp",
+        "height": 1000,
+        "inputBytes": 242544,
+        "keptOriginal": false,
+        "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-auto-0/out.webp",
+        "outputBytes": 223344,
+        "route": "encoded",
+        "width": 1600
+      },
+      "runs": [
+        {
+          "elapsedMilliseconds": 106.237042,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 242544,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-auto-1/out.webp",
+          "outputBytes": 223344,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 105.527792,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 242544,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-auto-2/out.webp",
+          "outputBytes": 223344,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 105.238208,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 242544,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-auto-3/out.webp",
+          "outputBytes": 223344,
+          "route": "encoded",
+          "width": 1600
+        }
+      ],
+      "medianMilliseconds": 105.527792
+    },
+    {
+      "sample": "网页.webp",
+      "mode": "webp",
+      "warmup": {
+        "elapsedMilliseconds": 103.954625,
+        "format": "webp",
+        "height": 1000,
+        "inputBytes": 242544,
+        "keptOriginal": false,
+        "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-webp-0/out.webp",
+        "outputBytes": 223344,
+        "route": "encoded",
+        "width": 1600
+      },
+      "runs": [
+        {
+          "elapsedMilliseconds": 106.711583,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 242544,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-webp-1/out.webp",
+          "outputBytes": 223344,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 105.433125,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 242544,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-webp-2/out.webp",
+          "outputBytes": 223344,
+          "route": "encoded",
+          "width": 1600
+        },
+        {
+          "elapsedMilliseconds": 104.06575,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 242544,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E7%BD%91%E9%A1%B5-webp-3/out.webp",
+          "outputBytes": 223344,
+          "route": "encoded",
+          "width": 1600
+        }
+      ],
+      "medianMilliseconds": 105.433125
+    },
+    {
+      "sample": "透明图.png",
+      "mode": "auto",
+      "warmup": {
+        "elapsedMilliseconds": 66.599708,
+        "format": "png",
+        "height": 800,
+        "inputBytes": 2480248,
+        "keptOriginal": true,
+        "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-auto-0/out.png",
+        "outputBytes": 2480248,
+        "route": "encoded",
+        "width": 1200
+      },
+      "runs": [
+        {
+          "elapsedMilliseconds": 65.530458,
+          "format": "png",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": true,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-auto-1/out.png",
+          "outputBytes": 2480248,
+          "route": "encoded",
+          "width": 1200
+        },
+        {
+          "elapsedMilliseconds": 64.638042,
+          "format": "png",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": true,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-auto-2/out.png",
+          "outputBytes": 2480248,
+          "route": "encoded",
+          "width": 1200
+        },
+        {
+          "elapsedMilliseconds": 65.336208,
+          "format": "png",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": true,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-auto-3/out.png",
+          "outputBytes": 2480248,
+          "route": "encoded",
+          "width": 1200
+        }
+      ],
+      "medianMilliseconds": 65.336208
+    },
+    {
+      "sample": "透明图.png",
+      "mode": "webp",
+      "warmup": {
+        "elapsedMilliseconds": 122.280125,
+        "format": "webp",
+        "height": 800,
+        "inputBytes": 2480248,
+        "keptOriginal": false,
+        "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-webp-0/out.webp",
+        "outputBytes": 153662,
+        "route": "encoded",
+        "width": 1200
+      },
+      "runs": [
+        {
+          "elapsedMilliseconds": 122.013375,
+          "format": "webp",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-webp-1/out.webp",
+          "outputBytes": 153662,
+          "route": "encoded",
+          "width": 1200
+        },
+        {
+          "elapsedMilliseconds": 122.442708,
+          "format": "webp",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-webp-2/out.webp",
+          "outputBytes": 153662,
+          "route": "encoded",
+          "width": 1200
+        },
+        {
+          "elapsedMilliseconds": 123.115125,
+          "format": "webp",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": false,
+          "output": "file:///var/folders/t8/l3w4kl_x5177x662t0z80rp40000gp/T/imgcompress-auto-bench-me6eqjgd/%E9%80%8F%E6%98%8E%E5%9B%BE-webp-3/out.webp",
+          "outputBytes": 153662,
+          "route": "encoded",
+          "width": 1200
+        }
+      ],
+      "medianMilliseconds": 122.442708
+    }
+  ]
+}

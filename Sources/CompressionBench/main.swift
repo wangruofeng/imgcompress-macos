@@ -73,11 +73,13 @@ struct EncodeMeasurement: Codable {
                 samplesMilliseconds: samples, outputBytes: try destination.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0,
                 peakRSSBytes: usage.ru_maxrss))
         case "compress":
-            guard args.count == 6, let format = ImageFormat(rawValue: args[3]), let maxWidth = Int(args[4]) else { throw BenchError.usage }
+            guard args.count == 6, let maxWidth = Int(args[4]) else { throw BenchError.usage }
+            guard args[3] == "auto" || ImageFormat(rawValue: args[3]) != nil else { throw BenchError.usage }
+            let format = ImageFormat(rawValue: args[3]) ?? .webp
             let destination = URL(fileURLWithPath: args[2])
             let engine = try CompressionEngine(configuration: .init(workspace: URL(fileURLWithPath: args[5])))
             let result = try await engine.compress(.init(input: URL(fileURLWithPath: args[1]), output: destination,
-                                                        options: .init(format: format, maxWidth: maxWidth)))
+                                                        options: .init(format: format, maxWidth: maxWidth), automaticFormat: args[3] == "auto"))
             try emit(result)
         case "batch":
             guard args.count == 5, let count = Int(args[3]), (1...200).contains(count), let jobs = Int(args[4]) else { throw BenchError.usage }
@@ -111,7 +113,7 @@ struct EncodeMeasurement: Codable {
     enum BenchError: Error, LocalizedError {
         case usage
         var errorDescription: String? {
-            "用法：compression-bench generate DIR | encode-rgba INPUT W H OUTPUT REPEATS | compress INPUT OUTPUT jpeg|png|webp MAX_WIDTH WORKSPACE | batch INPUT DIR COUNT JOBS | compare IMAGE_A IMAGE_B"
+            "用法：compression-bench generate DIR | encode-rgba INPUT W H OUTPUT REPEATS | compress INPUT OUTPUT auto|jpeg|png|webp MAX_WIDTH WORKSPACE | batch INPUT DIR COUNT JOBS | compare IMAGE_A IMAGE_B"
         }
     }
 }
