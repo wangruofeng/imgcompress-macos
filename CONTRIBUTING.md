@@ -15,3 +15,15 @@
 ## 本地打包
 
 执行 `./scripts/package-app.sh` 生成 App、DMG、ZIP 和校验和。默认 ad-hoc 签名；Developer ID 签名与公证需要另外配置，不应把本地打包等同于公开发行。
+
+## CLI 开发
+
+`Sources/CompressionCLI` 只保留命令入口；`Sources/CLIKit` 负责参数、目录扫描、输出命名和报告。压缩策略与调度继续维护在共享核心中。CLIKit 不依赖 AppKit / SwiftUI，测试导入 CLIKit，避免触发可执行入口。
+
+```bash
+./scripts/swift.sh build -c release --product imgcompress
+./scripts/swift.sh test -c release
+.build/release/imgcompress --help
+```
+
+CLI 参数或输出规则变更时同步 [CLI 文档](docs/cli.md)、README 和 CHANGELOG。文件测试使用临时目录及生成样本；性能实测另行安排。CLI 源码更新不自动改变 GUI 的版本号或既有 Release 附件。

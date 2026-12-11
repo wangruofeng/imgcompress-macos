@@ -2,7 +2,7 @@
 
 一款使用 Swift 6、SwiftUI / AppKit 构建的 macOS 原生图片压缩工具。图片全程在本机处理，支持批量压缩、透明 WebP、原图对比和剪贴板导入。
 
-当前版本：**0.2.1**。GUI 直接调用独立的 `CompressionCore`，后续 CLI 可复用编码、调度、缓存和文件处理逻辑。
+当前 GUI 发布版本：**0.2.1**；当前源码另包含尚未单独发布安装包的 `imgcompress` CLI。两者复用独立的 `CompressionCore`，共享编码、调度、缓存和文件处理逻辑。
 
 [项目介绍](docs/project-introduction.md) · [版本记录](CHANGELOG.md) · [开发指南](CONTRIBUTING.md)
 
@@ -67,6 +67,15 @@ let result = try await engine.compress(.init(
 
 工作目录由调用方管理；一个目录只供一个 Engine 使用。进度回调不是主线程回调，GUI 应自行切换到 MainActor。核心既不访问界面，也不打印终端内容。
 
+## CLI 命令行工具
+
+```bash
+./scripts/swift.sh build -c release --product imgcompress
+.build/release/imgcompress ./images -o ./compressed -j 8
+```
+
+支持多文件、目录、递归、自动 WebP、并发设置及 JSON 输出。详见 [CLI 使用说明](docs/cli.md)。
+
 ## 基准工具
 
 这是开发期基准入口，不是最终 CLI 产品。
@@ -90,9 +99,11 @@ Sources/
   MacApp/            SwiftUI 界面、AppKit 文件与剪贴板操作
   CompressionCore/   自动策略、批处理、并发与内存预算、缓存、安全输出
   ImageCodecs/       ImageIO、CoreGraphics、Accelerate 与 libwebp
+  CompressionCLI/    imgcompress 命令行入口
+  CLIKit/            CLI 参数、输入扫描及报告
   CompressionBench/  开发期命令行基准工具
   CWebP/             libwebp Swift 模块接口
-Tests/               核心与应用模型回归测试
+Tests/               核心、应用模型与 CLI 回归测试
 scripts/             工具链选择、依赖构建、打包与性能测量
 docs/                设计、验收、项目介绍
 benchmarks/          可追溯的基准结果（注意对应版本）

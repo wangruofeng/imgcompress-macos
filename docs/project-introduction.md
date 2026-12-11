@@ -2,7 +2,7 @@
 
 ## 一句话介绍
 
-ImgCompress Native 是一款离线运行的 macOS 原生图片压缩工具，提供透明 WebP、批量处理与原图对比，帮助减少图片体积，并通过可复用核心为后续命令行工具打基础。
+ImgCompress Native 是一款离线运行的 macOS 原生图片压缩工具，提供透明 WebP、批量处理与原图对比，帮助减少图片体积，同时提供复用同一压缩核心的 CLI，方便批处理与脚本集成。
 
 ## 产品介绍
 
@@ -18,7 +18,7 @@ ImgCompress Native 是一款离线运行的 macOS 原生图片压缩工具，提
 - ImageIO + CoreGraphics + Accelerate：图片检查、方向处理、缩放和像素转换。
 - 静态链接 libwebp：WebP 编码，不要求用户安装 Homebrew。
 - 独立 CompressionCore：统一自动格式策略、任务调度、内存预算、内容缓存、重复内容去重及安全导出；不依赖界面或终端。
-- Swift Package Manager：构建库、App、开发期基准工具和测试，不需要打开 Xcode IDE。
+- Swift Package Manager：构建库、App、CLI、开发期基准工具和测试，不需要打开 Xcode IDE。
 
 ## 性能定位
 
@@ -26,10 +26,10 @@ ImgCompress Native 是一款离线运行的 macOS 原生图片压缩工具，提
 
 ## 当前边界
 
-当前为 0.2.1，支持 macOS 14+，现有安装包为 Apple Silicon。支持静态 JPEG、PNG、WebP，暂不支持动画、AVIF、SVG。重新编码统一到 sRGB 8-bit 并移除元数据；保留原文件时保留原始字节。预览长边最多 2560 像素，放大倍数相对于适应窗口，并非完整分辨率 1:1 检查。
+GUI 当前发布版本为 0.2.1，CLI 已包含在当前源码中，尚未单独发布安装包。支持 macOS 14+，现有安装包为 Apple Silicon。支持静态 JPEG、PNG、WebP，暂不支持动画、AVIF、SVG。重新编码统一到 sRGB 8-bit 并移除元数据；保留原文件时保留原始字节。预览长边最多 2560 像素，放大倍数相对于适应窗口，并非完整分辨率 1:1 检查。
 
-现有命令行入口用于开发与基准测量，尚不是正式 CLI 产品。安装包使用本地 ad-hoc 签名，未经过 Apple 公证。
+现已增加 `imgcompress` CLI，支持批量目录、自动 WebP、并发设置及 JSON；另保留独立开发基准入口，详见 [CLI 使用说明](cli.md)。安装包使用本地 ad-hoc 签名，未经过 Apple 公证。
 
 ## GitHub 简介
 
-macOS 原生离线图片压缩工具：透明 WebP、批量处理、原图对比与剪贴板导入；Swift 共享核心可供未来 CLI 复用。
+macOS 原生离线图片压缩工具：透明 WebP、批量处理、原图对比与剪贴板导入；App 与 CLI 复用 Swift 压缩核心，支持脚本批处理。
