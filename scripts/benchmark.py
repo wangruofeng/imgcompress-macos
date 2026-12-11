@@ -18,8 +18,9 @@ def run_json(args):
     return json.loads(completed.stdout), (time.perf_counter() - start) * 1000
 
 def write_report(report, output):
+    local_time = datetime.datetime.fromisoformat(report['timestamp']).astimezone(datetime.timezone(datetime.timedelta(hours=8))).isoformat()
     lines = ['# 性能基线（第一阶段）', '',
-        f"执行时间：{report['timestamp']}；机器：{report['machine']}；系统：{report['os']}。", '',
+        f"执行时间（北京时间）：{local_time}；机器：{report['machine']}；系统：{report['os']}。", '',
         '## 编码器对照', '', report['scope'], '',
         '| 合成样本 | 尺寸 | 原生中位数 ms | WASM 中位数 ms | 提速比 | 原生 / WASM 峰值 RSS MiB | 输出字节一致 |',
         '| --- | --- | ---: | ---: | ---: | ---: | --- |']
