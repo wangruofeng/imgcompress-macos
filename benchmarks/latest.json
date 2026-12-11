@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "machine": "arm64",
+  "os": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
+  "timestamp": "2026-12-11T09:44:42.701217+00:00",
+  "scope": "编码基线：相同 RGBA，quality=80/method=4/thread_level=0，一次预热、三次测量，均包含输出写入；WASM 在 Node 中运行，不代表旧版 WebView 端到端。",
+  "encoding": [
+    {
+      "fixture": "gradient",
+      "native": {
+        "backend": "native-libwebp",
+        "height": 1000,
+        "outputBytes": 242544,
+        "peakRSSBytes": 33505280,
+        "samplesMilliseconds": [
+          90.925333,
+          88.744417,
+          88.262834
+        ],
+        "version": "core-1-srgb8-imageio-Version 15.7.7 (Build 24G720)-webp-67072",
+        "width": 1600
+      },
+      "legacyWasm": {
+        "backend": "legacy-jsquash-simd-node",
+        "version": "1.5.0",
+        "width": 1600,
+        "height": 1000,
+        "samplesMilliseconds": [
+          135.015083,
+          134.17420800000002,
+          134.48162500000007
+        ],
+        "outputBytes": 242544,
+        "peakRSSBytes": 111591424
+      },
+      "speedup": 1.5153812436448826,
+      "sameOutputBytes": true,
+      "decodedComparison": {
+        "maxChannelError": 0,
+        "mse": 0,
+        "psnr": 999
+      }
+    },
+    {
+      "fixture": "alpha",
+      "native": {
+        "backend": "native-libwebp",
+        "height": 800,
+        "outputBytes": 157060,
+        "peakRSSBytes": 63324160,
+        "samplesMilliseconds": [
+          103.560042,
+          104.056875,
+          103.841791
+        ],
+        "version": "core-1-srgb8-imageio-Version 15.7.7 (Build 24G720)-webp-67072",
+        "width": 1200
+      },
+      "legacyWasm": {
+        "backend": "legacy-jsquash-simd-node",
+        "version": "1.5.0",
+        "width": 1200,
+        "height": 800,
+        "samplesMilliseconds": [
+          132.53666700000002,
+          132.10145899999998,
+          130.41475000000003
+        ],
+        "outputBytes": 157060,
+        "peakRSSBytes": 140066816
+      },
+      "speedup": 1.27214156966919,
+      "sameOutputBytes": true,
+      "decodedComparison": {
+        "maxChannelError": 0,
+        "mse": 0,
+        "psnr": 999
+      }
+    },
+    {
+      "fixture": "large",
+      "native": {
+        "backend": "native-libwebp",
+        "height": 3000,
+        "outputBytes": 3126068,
+        "peakRSSBytes": 242319360,
+        "samplesMilliseconds": [
+          738.06975,
+          746.384209,
+          751.319333
+        ],
+        "version": "core-1-srgb8-imageio-Version 15.7.7 (Build 24G720)-webp-67072",
+        "width": 4000
+      },
+      "legacyWasm": {
+        "backend": "legacy-jsquash-simd-node",
+        "version": "1.5.0",
+        "width": 4000,
+        "height": 3000,
+        "samplesMilliseconds": [
+          1092.042,
+          1093.693792,
+          1092.9345830000002
+        ],
+        "outputBytes": 3126068,
+        "peakRSSBytes": 369328128
+      },
+      "speedup": 1.464305608051791,
+      "sameOutputBytes": true,
+      "decodedComparison": {
+        "maxChannelError": 0,
+        "mse": 0,
+        "psnr": 999
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "fixture": "gradient",
+      "maxWidth": 0,
+      "scenario": "cold",
+      "result": {
+        "elapsedMilliseconds": 107.77925,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/gradient-0-cold.webp",
+        "outputBytes": 242544,
+        "route": "encoded",
+        "width": 1600
+      },
+      "processWallMilliseconds": 112.58287499367725
+    },
+    {
+      "fixture": "gradient",
+      "maxWidth": 0,
+      "scenario": "cached",
+      "result": {
+        "elapsedMilliseconds": 6.283,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/gradient-0-cached.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      "processWallMilliseconds": 10.636874998454005
+    },
+    {
+      "fixture": "gradient",
+      "maxWidth": 800,
+      "scenario": "cold",
+      "result": {
+        "elapsedMilliseconds": 32.447917,
+        "height": 500,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/gradient-800-cold.webp",
+        "outputBytes": 9388,
+        "route": "encoded",
+        "width": 800
+      },
+      "processWallMilliseconds": 36.40587499830872
+    },
+    {
+      "fixture": "gradient",
+      "maxWidth": 800,
+      "scenario": "cached",
+      "result": {
+        "elapsedMilliseconds": 5.556833,
+        "height": 500,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/gradient-800-cached.webp",
+        "outputBytes": 9388,
+        "route": "cacheHit",
+        "width": 800
+      },
+      "processWallMilliseconds": 9.882875005132519
+    },
+    {
+      "fixture": "alpha",
+      "maxWidth": 0,
+      "scenario": "cold",
+      "result": {
+        "elapsedMilliseconds": 124.647125,
+        "height": 800,
+        "inputBytes": 2480248,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/alpha-0-cold.webp",
+        "outputBytes": 153662,
+        "route": "encoded",
+        "width": 1200
+      },
+      "processWallMilliseconds": 129.1257919947384
+    },
+    {
+      "fixture": "alpha",
+      "maxWidth": 0,
+      "scenario": "cached",
+      "result": {
+        "elapsedMilliseconds": 6.1225,
+        "height": 800,
+        "inputBytes": 2480248,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/alpha-0-cached.webp",
+        "outputBytes": 153662,
+        "route": "cacheHit",
+        "width": 1200
+      },
+      "processWallMilliseconds": 10.492875007912517
+    },
+    {
+      "fixture": "alpha",
+      "maxWidth": 800,
+      "scenario": "cold",
+      "result": {
+        "elapsedMilliseconds": 62.740625,
+        "height": 533,
+        "inputBytes": 2480248,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/alpha-800-cold.webp",
+        "outputBytes": 22876,
+        "route": "encoded",
+        "width": 800
+      },
+      "processWallMilliseconds": 66.8512499978533
+    },
+    {
+      "fixture": "alpha",
+      "maxWidth": 800,
+      "scenario": "cached",
+      "result": {
+        "elapsedMilliseconds": 5.9185,
+        "height": 533,
+        "inputBytes": 2480248,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/alpha-800-cached.webp",
+        "outputBytes": 22876,
+        "route": "cacheHit",
+        "width": 800
+      },
+      "processWallMilliseconds": 10.119500002474524
+    },
+    {
+      "fixture": "large",
+      "maxWidth": 0,
+      "scenario": "cold",
+      "result": {
+        "elapsedMilliseconds": 838.247958,
+        "height": 3000,
+        "inputBytes": 17141225,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/large-0-cold.webp",
+        "outputBytes": 3126068,
+        "route": "encoded",
+        "width": 4000
+      },
+      "processWallMilliseconds": 844.7104579972802
+    },
+    {
+      "fixture": "large",
+      "maxWidth": 0,
+      "scenario": "cached",
+      "result": {
+        "elapsedMilliseconds": 14.331375,
+        "height": 3000,
+        "inputBytes": 17141225,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/large-0-cached.webp",
+        "outputBytes": 3126068,
+        "route": "cacheHit",
+        "width": 4000
+      },
+      "processWallMilliseconds": 19.073792005656287
+    },
+    {
+      "fixture": "large",
+      "maxWidth": 800,
+      "scenario": "cold",
+      "result": {
+        "elapsedMilliseconds": 103.089792,
+        "height": 600,
+        "inputBytes": 17141225,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/large-800-cold.webp",
+        "outputBytes": 19868,
+        "route": "encoded",
+        "width": 800
+      },
+      "processWallMilliseconds": 107.54320799605921
+    },
+    {
+      "fixture": "large",
+      "maxWidth": 800,
+      "scenario": "cached",
+      "result": {
+        "elapsedMilliseconds": 11.856875,
+        "height": 600,
+        "inputBytes": 17141225,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/large-800-cached.webp",
+        "outputBytes": 19868,
+        "route": "cacheHit",
+        "width": 800
+      },
+      "processWallMilliseconds": 16.23999999719672
+    }
+  ],
+  "duplicateBatch": {
+    "count": 24,
+    "processWallMilliseconds": 217.6142499956768,
+    "routes": {
+      "encoded": 1,
+      "cacheHit": 9,
+      "coalesced": 14
+    },
+    "results": [
+      {
+        "elapsedMilliseconds": 111.196292,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/0.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 111.12675,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/1.webp",
+        "outputBytes": 242544,
+        "route": "encoded",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 110.936166,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/2.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 110.692667,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/3.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 110.95625,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/4.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 110.50175,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/5.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 110.637417,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/6.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 110.496333,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/7.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 3.4825,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/8.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 3.439708,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/9.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 15.836666,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/10.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 15.815666,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/11.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 27.393792,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/12.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 27.340375,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/13.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 39.316792,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/14.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 39.305916,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/15.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 48.860333,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/16.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 48.855666,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/17.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 48.345208,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/18.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 61.024667,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/19.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 49.207,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/20.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 62.049042,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/21.webp",
+        "outputBytes": 242544,
+        "route": "coalesced",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 49.983,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/22.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      },
+      {
+        "elapsedMilliseconds": 62.178917,
+        "height": 1000,
+        "inputBytes": 2252113,
+        "output": "file:///Users/ruofengwang/Documents/rd_repo/app_dev/imgcompress-macos/benchmarks/work/20261211-174441/batch/23.webp",
+        "outputBytes": 242544,
+        "route": "cacheHit",
+        "width": 1600
+      }
+    ]
+  }
+}
