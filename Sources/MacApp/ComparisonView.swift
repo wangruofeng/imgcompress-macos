@@ -45,31 +45,19 @@ enum PreviewLoader {
 }
 
 struct ComparisonView: View {
+    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pair: ComparisonPair
     @State private var images: PreviewImages?
     @State private var failure: String?
     @State private var retry = 0
-    @State private var showsSideBySide = false
+    @AppStorage("comparisonSideBySide") private var showsSideBySide = false
     @State private var split = 0.5
     @State private var zoom = 1.0
     @State private var center = CGPoint(x: 0.5, y: 0.5)
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                Text(pair.input.lastPathComponent).font(.headline)
-                    .lineLimit(1).truncationMode(.middle).help(pair.input.path)
-                Spacer(minLength: 16)
-                HStack(spacing: 6) {
-                    Text("滑动").accessibilityHidden(true)
-                    Toggle("并排对比", isOn: $showsSideBySide)
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                        .pointingHandOnHover()
-                    Text("并排").accessibilityHidden(true)
-                }.font(.callout)
-            }.padding(20)
-            Divider()
             if let images {
                 loaded(images)
             } else if let failure {
@@ -86,16 +74,37 @@ struct ComparisonView: View {
         }
         .frame(minWidth: 740, minHeight: 540)
         .background(Color(nsColor: .windowBackgroundColor))
+        .navigationTitle(pair.input.lastPathComponent)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Picker("对比方式", selection: $showsSideBySide) {
+                    Text("滑动").tag(false)
+                    Text("并排").tag(true)
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 108)
+                .disabled(images == nil)
+            }
+        }
+        .background {
+            // 让 Esc 在工具栏获得焦点时也能关闭当前预览。
+            Button("关闭预览") { dismissWindow(id: "comparison") }
+                .keyboardShortcut(.cancelAction)
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .task(id: retry) { await load() }
     }
 
     private func loaded(_ images: PreviewImages) -> some View {
         VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 20) {
-                caption("原图", image: images.original)
-                Spacer()
-                caption(pair.keptOriginal ? "结果 · 保留原图" : "结果", image: images.output)
-            }.padding(.horizontal, 20).padding(.vertical, 12)
+            HStack(spacing: 12) {
+                caption("原图", image: images.original, alignment: .leading)
+                difference(images)
+                caption("压缩后", image: images.output, alignment: .trailing)
+            }
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .help(pair.input.path)
             Divider()
             Group {
                 if !showsSideBySide {
@@ -109,7 +118,10 @@ struct ComparisonView: View {
                                            split: $split, zoom: zoom, center: $center)
                     }.background(Color(nsColor: .separatorColor))
                 }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(nsColor: .underPageBackgroundColor))
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: showsSideBySide)
             Divider()
             HStack(spacing: 18) {
                 Picker("缩放", selection: $zoom) {
@@ -117,27 +129,55 @@ struct ComparisonView: View {
                     Text("2×").tag(2.0)
                     Text("4×").tag(4.0)
                 }
-                .frame(width: 175)
+                .pickerStyle(.segmented).frame(width: 212)
                 .help("缩放倍数以适应窗口为基准。放大后可拖动平移。")
-                Button("复位") { zoom = 1; center = CGPoint(x: 0.5, y: 0.5); split = 0.5 }
+                Button {
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.2)) {
+                        zoom = 1
+                        center = CGPoint(x: 0.5, y: 0.5)
+                        split = 0.5
+                    }
+                } label: {
+                    Label("复位", systemImage: "arrow.counterclockwise")
+                }
                     .pointingHandOnHover()
                     .disabled(zoom == 1 && center == CGPoint(x: 0.5, y: 0.5) && split == 0.5)
                 if !showsSideBySide {
+                    Text("分割位置").font(.callout).foregroundStyle(.secondary)
                     Slider(value: $split, in: 0...1).accessibilityLabel("分割位置")
                         .help("调整原图与结果的分割位置。")
                 } else {
                     Spacer()
                 }
+                Text("Esc 关闭").font(.callout).foregroundStyle(.secondary)
             }.padding(.horizontal, 16).padding(.vertical, 10)
         }
     }
-    private func caption(_ title: String, image: PreviewImage) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.subheadline.weight(.semibold))
-            Text("\(image.info.format.rawValue.uppercased()) · \(image.dimensions) · \(AppModel.bytes(image.info.bytes))")
-                .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+    private func caption(_ title: String, image: PreviewImage, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(title).font(.callout).foregroundStyle(.secondary)
+                Text(AppModel.bytes(image.info.bytes)).font(.title3.weight(.semibold))
+            }
+            Text("\(image.info.format.rawValue.uppercased()) · \(image.dimensions)")
+                .font(.callout).foregroundStyle(.secondary)
         }
+        .monospacedDigit()
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
     }
+
+    private func difference(_ images: PreviewImages) -> some View {
+        let delta = images.output.info.bytes - images.original.info.bytes
+        let ratio = Double(abs(delta)) / Double(images.original.info.bytes)
+        let percent = ratio.formatted(.percent.precision(.fractionLength(0...1)))
+        let label = delta == 0 ? "体积不变" : (delta < 0 ? "节省 \(percent)" : "增加 \(percent)")
+        return Text(pair.keptOriginal ? "保留原图" : label)
+            .font(.headline).monospacedDigit()
+            .foregroundStyle(delta < 0 ? Color.accentColor : Color.primary)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background((delta < 0 ? Color.accentColor : Color.primary).opacity(0.09), in: Capsule())
+    }
+
     @MainActor private func load() async {
         images = nil; failure = nil
         let task = Task.detached(priority: .userInitiated) { try PreviewLoader.load(pair) }
@@ -168,6 +208,8 @@ private struct ComparisonViewport: View {
                                 height: (0.5 - center.y) * overflow.height)
             ZStack(alignment: .topLeading) {
                 Checkerboard()
+                    .frame(width: min(size.width, viewport.width), height: min(size.height, viewport.height))
+                    .position(x: viewport.width / 2, y: viewport.height / 2)
                 canvas(original, size: size, viewport: viewport, offset: offset)
                     .mask(alignment: .leading) {
                         Rectangle().frame(width: viewport.width * (output == nil ? 1 : split))
@@ -190,10 +232,11 @@ private struct ComparisonViewport: View {
             .overlay(alignment: .topLeading) {
                 if output != nil {
                     Rectangle().fill(.white).frame(width: 2, height: viewport.height)
-                        .overlay { Image(systemName: "arrow.left.and.right").font(.caption.weight(.bold))
-                            .foregroundStyle(.primary).padding(8).background(.regularMaterial, in: Circle()) }
-                        .frame(width: 28, height: viewport.height).contentShape(Rectangle())
-                        .offset(x: viewport.width * split - 14)
+                        .shadow(color: .black.opacity(0.4), radius: 1)
+                        .overlay { Image(systemName: "arrow.left.and.right").font(.body.weight(.semibold))
+                            .foregroundStyle(.primary).frame(width: 36, height: 36).background(.regularMaterial, in: Circle()) }
+                        .frame(width: 40, height: viewport.height).contentShape(Rectangle())
+                        .offset(x: viewport.width * split - 20)
                         .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("comparisonViewport")).onChanged { value in
                             split = min(1, max(0, value.location.x / max(1, viewport.width)))
                         }, including: .all)

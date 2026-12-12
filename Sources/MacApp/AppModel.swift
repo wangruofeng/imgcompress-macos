@@ -42,10 +42,11 @@ struct QueueItem: Identifiable {
     @Published var items: [QueueItem] = []
     @Published var selection: Set<UUID> = []
     @Published var format: OutputSelection = .automatic
+    @Published var fastWebP = false
+    var supportsFastWebP: Bool { format == .automatic || (format == .webp && !lossless) }
     @Published var quality = 80.0
     @Published var maxWidth = 0
     @Published var lossless = false
-    @Published var bypassCache = false
     @Published var autoExport = false {
         didSet { preferences?.set(autoExport, forKey: "autoExport") }
     }
@@ -88,7 +89,7 @@ struct QueueItem: Identifiable {
         workspace = FileManager.default.temporaryDirectory.appendingPathComponent("ImgCompressNative-" + UUID().uuidString)
         do {
             let budget = max(512 << 20, min(1536 << 20, Int(ProcessInfo.processInfo.physicalMemory / 8)))
-            engine = try CompressionEngine(configuration: .init(workspace: workspace, memoryBudget: budget))
+            engine = try CompressionEngine(configuration: .init(workspace: workspace, memoryBudget: budget, cacheLimit: 0))
         } catch { engine = nil; alert = "无法初始化压缩引擎：\(error.localizedDescription)" }
     }
     var validCount: Int { items.filter(\.valid).count }
@@ -100,7 +101,7 @@ struct QueueItem: Identifiable {
     static func automaticJobLimit(cpuCount: Int, imageCount: Int) -> Int {
         let cpuLimit: Int
         switch cpuCount {
-        case 12...: cpuLimit = 8
+        case 12...: cpuLimit = min(cpuCount, 16)
         case 8...: cpuLimit = 4
         case 4...: cpuLimit = 2
         default: cpuLimit = 1
@@ -109,6 +110,8 @@ struct QueueItem: Identifiable {
     }
 
     var pendingCount: Int { items.filter { $0.valid && $0.state != .done }.count }
+    var batchInputBytes: Int { items.filter { batchIDs.contains($0.id) }.reduce(0) { $0 + $1.bytes } }
+    var batchOutputBytes: Int { items.filter { batchIDs.contains($0.id) }.reduce(0) { $0 + ($1.outputBytes ?? 0) } }
     var batchCount: Int { batchIDs.count }
     var doneCount: Int { items.filter { batchIDs.contains($0.id) && ($0.state == .done || $0.state == .failed || $0.state == .cancelled) }.count }
     var canStart: Bool { validCount > 0 && canRemove && engine != nil }
@@ -142,13 +145,16 @@ struct QueueItem: Identifiable {
         if panel.runModal() == .OK { add(panel.urls) }
     }
     func chooseOutput() {
-        guard canRemove else { return }
+        if let folder = pickExportFolder() { outputFolder = folder }
+    }
+    func pickExportFolder() -> URL? {
+        guard canRemove else { return nil }
         let panel = NSOpenPanel()
         panel.title = "选择导出文件夹"; panel.prompt = "选择"
         panel.message = "每次导出新建结果文件夹。"
         panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.canCreateDirectories = true
         panel.directoryURL = outputFolder
-        if panel.runModal() == .OK { outputFolder = panel.url }
+        return panel.runModal() == .OK ? panel.url : nil
     }
     func add(_ urls: [URL]) {
         guard canRemove else { return }
@@ -159,6 +165,7 @@ struct QueueItem: Identifiable {
         let accepted = Array(unique.prefix(max(0, limit - items.count)))
         if accepted.count < unique.count { alert = "单批最多添加 \(limit) 张图片，其余图片未添加。" }
         guard !accepted.isEmpty else { return }
+        lastBatchFolder = nil
         isImporting = true
         Task {
             let imported = await Task.detached(priority: .userInitiated) {
@@ -191,11 +198,15 @@ struct QueueItem: Identifiable {
         } else { alert = "剪贴板中没有图片或图片文件。" }
     }
     var canRemove: Bool { !isRunning && !isImporting && !isExporting }
-    private var stagedOutputs: [URL] {
+    func stagedOutputs(only ids: Set<UUID>? = nil) -> [URL] {
         guard let stagedBatchFolder else { return [] }
-        return items.compactMap(\.output).filter { $0.deletingLastPathComponent() == stagedBatchFolder }
+        return items.compactMap { item in
+            guard ids?.contains(item.id) ?? true, let output = item.output,
+                  output.deletingLastPathComponent() == stagedBatchFolder else { return nil }
+            return output
+        }
     }
-    var canExport: Bool { canRemove && !stagedOutputs.isEmpty }
+    var canExport: Bool { canRemove && !stagedOutputs().isEmpty }
 
     func clear() {
         guard canRemove else { return }
@@ -209,13 +220,7 @@ struct QueueItem: Identifiable {
         do {
             let files = FileManager.default
             for file in try files.contentsOfDirectory(at: workspace, includingPropertiesForKeys: nil) {
-                if file.lastPathComponent == "cache" {
-                    for entry in try files.contentsOfDirectory(at: file, includingPropertiesForKeys: nil) {
-                        try files.removeItem(at: entry)
-                    }
-                } else {
-                    try files.removeItem(at: file)
-                }
+                try files.removeItem(at: file)
             }
             summary = "已清除列表和本地临时文件。"
         } catch {
@@ -226,6 +231,7 @@ struct QueueItem: Identifiable {
 
     func remove(_ ids: Set<UUID>) {
         guard canRemove, !ids.isEmpty else { return }
+        lastBatchFolder = nil
         let removed = items.filter { ids.contains($0.id) }
         items.removeAll { ids.contains($0.id) }
         selection.subtract(ids)
@@ -250,62 +256,105 @@ struct QueueItem: Identifiable {
     func cancel() { isCancelling = true; summary = "当前编码完成后停止"; work?.cancel() }
     func waitForCompletion() async { await work?.value }
     func cleanup() { try? FileManager.default.removeItem(at: workspace) }
-    func exportResults() async {
-        guard canExport, let stagedBatchFolder else { return }
+    func exportResults(only ids: Set<UUID>? = nil) async {
+        guard canRemove else { return }
+        let outputs = stagedOutputs(only: ids)
+        guard !outputs.isEmpty else { return }
         if outputFolder == nil { chooseOutput() }
         guard let outputFolder else { return }
+        await export(outputs, to: outputFolder, ids: ids)
+    }
 
-        let outputs = stagedOutputs
-        let exportedOutputs = Set(outputs)
-        let destination = outputFolder.appendingPathComponent(stagedBatchFolder.lastPathComponent, isDirectory: true)
+    func selectedOutputs(_ ids: Set<UUID>) -> [URL] {
+        items.compactMap { ids.contains($0.id) ? $0.output : nil }
+    }
+
+    func exportSelected(_ ids: Set<UUID>, to folder: URL) async {
+        guard canRemove else { return }
+        let outputs = selectedOutputs(ids)
+        guard !outputs.isEmpty else { return }
+        await export(outputs, to: folder, ids: ids)
+    }
+
+    private func batchFolder(in parent: URL) -> URL {
+        let formatter = DateFormatter(); formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return parent.appendingPathComponent("ImgCompress-\(formatter.string(from: Date()))-\(UUID().uuidString.prefix(8))", isDirectory: true)
+    }
+
+    private func export(_ outputs: [URL], to outputFolder: URL, ids: Set<UUID>?) async {
+        let destination = batchFolder(in: outputFolder)
         isExporting = true
         defer { isExporting = false }
         do {
-            try await Task.detached(priority: .userInitiated) {
+            let exported = try await Task.detached(priority: .userInitiated) {
                 let files = FileManager.default
                 let temporary = outputFolder.appendingPathComponent(".imgcompress-\(UUID().uuidString)", isDirectory: true)
                 try files.createDirectory(at: temporary, withIntermediateDirectories: false)
                 defer { try? files.removeItem(at: temporary) }
+                var paths: [URL: URL] = [:]
                 for output in outputs {
-                    try files.copyItem(at: output, to: temporary.appendingPathComponent(output.lastPathComponent))
+                    var target = temporary.appendingPathComponent(output.lastPathComponent)
+                    var suffix = 2
+                    while files.fileExists(atPath: target.path) {
+                        let stem = output.deletingPathExtension().lastPathComponent
+                        target = temporary.appendingPathComponent("\(stem)-\(suffix)").appendingPathExtension(output.pathExtension)
+                        suffix += 1
+                    }
+                    try files.copyItem(at: output, to: target)
+                    paths[output] = destination.appendingPathComponent(target.lastPathComponent)
                 }
                 try files.moveItem(at: temporary, to: destination)
+                return paths
             }.value
             for index in items.indices {
-                if let output = items[index].output, exportedOutputs.contains(output) {
-                    items[index].output = destination.appendingPathComponent(output.lastPathComponent)
+                if let output = items[index].output, let path = exported[output] {
+                    items[index].output = path
                 }
             }
             lastBatchFolder = destination
-            self.stagedBatchFolder = nil
-            let failed = items.filter { $0.valid && $0.state == .failed }.count
-            summary = failed == 0 ? "已导出" : "已导出，\(failed) 张压缩失败"
+            if stagedOutputs().isEmpty { stagedBatchFolder = nil }
+            let failed = items.filter { $0.valid && $0.state == .failed && (ids?.contains($0.id) ?? true) }.count
+            summary = "已导出 \(outputs.count) 张图片" + (failed == 0 ? "" : "，\(failed) 张压缩失败")
         } catch {
             alert = "无法导出结果：\(error.localizedDescription)"
         }
     }
 
-    func start() {
+    func start(only selection: Set<UUID>? = nil) {
         guard canStart, let engine else { return }
-        let pending = items.filter { $0.valid && $0.state != .done }
-        let selected = pending.isEmpty ? items.filter(\.valid) : pending
+        let selected: [QueueItem]
+        if let selection {
+            selected = items.filter { $0.valid && selection.contains($0.id) }
+        } else {
+            let pending = items.filter { $0.valid && $0.state != .done }
+            selected = pending.isEmpty ? items.filter(\.valid) : pending
+        }
+        guard !selected.isEmpty else { return }
         let ids = selected.map(\.id)
         let selectedIDs = Set(ids)
         do {
-            let formatter = DateFormatter(); formatter.dateFormat = "yyyyMMdd-HHmmss"
-            let newFolder = workspace.appendingPathComponent("ImgCompress-\(formatter.string(from: Date()))-\(UUID().uuidString.prefix(8))", isDirectory: true)
-            let folder = pending.isEmpty ? newFolder : (stagedBatchFolder ?? newFolder)
+            let newFolder = batchFolder(in: workspace)
+            let preserveStaged = items.contains {
+                !selectedIDs.contains($0.id) && $0.output != nil && $0.output?.deletingLastPathComponent() == stagedBatchFolder
+            }
+            let folder = preserveStaged ? (stagedBatchFolder ?? newFolder) : newFolder
             if folder == newFolder {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
                 if let stagedBatchFolder { try? FileManager.default.removeItem(at: stagedBatchFolder) }
+            } else {
+                // 仅释放本次重压的暂存文件名，已导出的文件和未选结果均保留。
+                for output in selected.compactMap(\.output) where output.deletingLastPathComponent() == folder {
+                    try? FileManager.default.removeItem(at: output)
+                }
             }
             stagedBatchFolder = folder
-            if pending.isEmpty {
-                lastBatchFolder = nil
+            lastBatchFolder = nil
+            if let pair = comparisonPair, selected.contains(where: { $0.input == pair.input }) {
                 comparisonPair = nil
             }
             let effectiveLossless = format == .webp && lossless
-            let options = EncodeOptions(format: format.fixedFormat ?? .webp, quality: Int(quality), maxWidth: effectiveLossless ? 0 : maxWidth, lossless: effectiveLossless)
+            let options = EncodeOptions(format: format.fixedFormat ?? .webp, quality: Int(quality), maxWidth: effectiveLossless ? 0 : maxWidth, lossless: effectiveLossless,
+                                        webpMethod: supportsFastWebP && fastWebP ? 0 : 4)
             let reserved = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             var used = Set(reserved.map { ($0 as NSString).deletingPathExtension.lowercased() })
             let requests = selected.map { item in
@@ -318,7 +367,7 @@ struct QueueItem: Identifiable {
                     name = "\(stem)-\(number)"; number += 1
                 }
                 return CompressionRequest(input: item.input, output: folder.appendingPathComponent(name).appendingPathExtension(extensionName), options: options,
-                                          useCache: !bypassCache, automaticFormatPreference: format.automaticFormatPreference)
+                                          automaticFormatPreference: format.automaticFormatPreference)
             }
             for index in items.indices where selectedIDs.contains(items[index].id) {
                 items[index].state = .ready; items[index].message = "待压缩"
@@ -349,7 +398,7 @@ struct QueueItem: Identifiable {
                 batchSuccessfulCount = items.filter { selectedIDs.contains($0.id) && $0.state == .done }.count
                 batchDuration = started.duration(to: .now)
                 isRunning = false; isCancelling = false
-                if autoExport && !Task.isCancelled { await exportResults() }
+                if autoExport && !Task.isCancelled { await exportResults(only: selection) }
             }
         } catch { alert = "无法创建临时结果文件夹：\(error.localizedDescription)" }
     }

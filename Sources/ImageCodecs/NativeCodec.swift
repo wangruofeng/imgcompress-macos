@@ -34,7 +34,11 @@ public enum NativeCodec {
     }
 
     public static func decode(_ url: URL, maxWidth: Int = 0, flatten: Bool = false) throws -> Raster {
-        let info = try inspect(url)
+        try decodeSnapshot(url, info: inspect(url), maxWidth: maxWidth, flatten: flatten)
+    }
+
+    // 仅复用同一份不可变快照的检查结果。
+    package static func decodeSnapshot(_ url: URL, info: ImageInfo, maxWidth: Int, flatten: Bool) throws -> Raster {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else {
             throw CodecError.invalidImage
         }
@@ -63,7 +67,7 @@ public enum NativeCodec {
             if flatten { context.setFillColor(CGColor(gray: 1, alpha: 1)); context.fill(rect) }
             context.interpolationQuality = .high
             context.draw(cgImage, in: rect)
-            if !flatten {
+            if !flatten && info.format != .jpeg {
                 var buffer = vImage_Buffer(data: raw.baseAddress!, height: vImagePixelCount(targetH),
                                            width: vImagePixelCount(targetW), rowBytes: targetW * 4)
                 guard vImageUnpremultiplyData_RGBA8888(&buffer, &buffer, vImage_Flags(kvImageNoFlags)) == kvImageNoError else {
@@ -120,9 +124,7 @@ public enum NativeCodec {
         guard WebPConfigInit(&config) != 0 else { throw CodecError.encodingFailed }
         config.quality = Float(options.quality); config.method = Int32(options.webpMethod)
         config.lossless = options.lossless ? 1 : 0; config.exact = options.lossless ? 1 : 0
-        // 核心先按图片分配并发；不让每个编码器额外扩张线程数。
-        config.thread_level = 0; config.alpha_quality = 100
-        guard WebPValidateConfig(&config) != 0 else { throw CodecError.invalidOptions }
+        config.alpha_quality = 100
         var picture = WebPPicture()
         guard WebPPictureInit(&picture) != 0 else { throw CodecError.encodingFailed }
         defer { WebPPictureFree(&picture) }
@@ -131,6 +133,11 @@ public enum NativeCodec {
         guard raster.rgba.withUnsafeBufferPointer({ WebPPictureImportRGBA(&picture, $0.baseAddress!, Int32(raster.width * 4)) }) != 0 else {
             throw CodecError.encodingFailed
         }
+        // 有损导入只为非全不透明的图像分配 A 平面。较大的透明图可并行压缩透明度与颜色。
+        if !options.lossless && picture.a != nil && raster.width * raster.height >= 512 * 512 {
+            config.thread_level = 1
+        }
+        guard WebPValidateConfig(&config) != 0 else { throw CodecError.invalidOptions }
         guard let file = fopen(url.path, "wb") else { throw CodecError.encodingFailed }
         defer { fclose(file) }
         picture.custom_ptr = UnsafeMutableRawPointer(file)

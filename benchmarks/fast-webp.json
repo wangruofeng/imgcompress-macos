@@ -1,0 +1,1079 @@
+{
+  "before": {
+    "gradient": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 1000,
+        "outputBytes": 242544,
+        "peakRSSBytes": 28213248,
+        "samplesMilliseconds": [
+          99.313334,
+          96.276708,
+          98.999834
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 1600
+      },
+      "cold": [
+        [
+          128.8,
+          {
+            "elapsedMilliseconds": 123.01375,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          }
+        ],
+        [
+          126.38,
+          {
+            "elapsedMilliseconds": 120.730166,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          }
+        ],
+        [
+          134.53,
+          {
+            "elapsedMilliseconds": 128.507875,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          }
+        ]
+      ],
+      "warm": [
+        16.95,
+        {
+          "elapsedMilliseconds": 9.821459,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "outputBytes": 248132,
+          "route": "cacheHit",
+          "width": 1600
+        }
+      ],
+      "duplicates": [
+        128.86,
+        [
+          {
+            "elapsedMilliseconds": 121.998208,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "coalesced",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 122.01675,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 121.979917,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "coalesced",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 122.0905,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "coalesced",
+            "width": 1600
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 30,
+        "mse": 17.36088203125,
+        "psnr": 35.73508574844618
+      }
+    },
+    "alpha": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 800,
+        "outputBytes": 157060,
+        "peakRSSBytes": 43450368,
+        "samplesMilliseconds": [
+          116.828666,
+          118.352958,
+          120.683084
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 1200
+      },
+      "cold": [
+        [
+          160.9,
+          {
+            "elapsedMilliseconds": 152.821333,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          }
+        ],
+        [
+          153.28,
+          {
+            "elapsedMilliseconds": 147.004959,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          }
+        ],
+        [
+          151.26,
+          {
+            "elapsedMilliseconds": 145.284875,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          }
+        ]
+      ],
+      "warm": [
+        13.91,
+        {
+          "elapsedMilliseconds": 8.768708,
+          "format": "webp",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": false,
+          "outputBytes": 153662,
+          "route": "cacheHit",
+          "width": 1200
+        }
+      ],
+      "duplicates": [
+        150.46,
+        [
+          {
+            "elapsedMilliseconds": 144.974208,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 144.997042,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "coalesced",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 144.94525,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "coalesced",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 144.941833,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "coalesced",
+            "width": 1200
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 255,
+        "mse": 71.0512171875,
+        "psnr": 29.615088385863114
+      }
+    },
+    "large": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 3000,
+        "outputBytes": 3126068,
+        "peakRSSBytes": 253018112,
+        "samplesMilliseconds": [
+          821.308666,
+          820.430958,
+          807.74625
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 4000
+      },
+      "cold": [
+        [
+          920.7,
+          {
+            "elapsedMilliseconds": 912.221292,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          }
+        ],
+        [
+          916.11,
+          {
+            "elapsedMilliseconds": 907.68225,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          }
+        ],
+        [
+          930.6,
+          {
+            "elapsedMilliseconds": 922.05475,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          }
+        ]
+      ],
+      "warm": [
+        18.39,
+        {
+          "elapsedMilliseconds": 12.909458,
+          "format": "webp",
+          "height": 3000,
+          "inputBytes": 7246309,
+          "keptOriginal": false,
+          "outputBytes": 3067254,
+          "route": "cacheHit",
+          "width": 4000
+        }
+      ],
+      "duplicates": [
+        932.31,
+        [
+          {
+            "elapsedMilliseconds": 924.26625,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 924.255875,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "coalesced",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 924.324917,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "coalesced",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 924.235167,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "coalesced",
+            "width": 4000
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 108,
+        "mse": 32.7913635,
+        "psnr": 32.97320885393587
+      }
+    }
+  },
+  "standard": {
+    "gradient": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 1000,
+        "outputBytes": 242544,
+        "peakRSSBytes": 28262400,
+        "samplesMilliseconds": [
+          97.748458,
+          97.619084,
+          97.823917
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 1600
+      },
+      "cold": [
+        [
+          125.26,
+          {
+            "elapsedMilliseconds": 119.067417,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          }
+        ],
+        [
+          125.36,
+          {
+            "elapsedMilliseconds": 119.486166,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          }
+        ],
+        [
+          124.43,
+          {
+            "elapsedMilliseconds": 118.775208,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          }
+        ]
+      ],
+      "warm": [
+        12.75,
+        {
+          "elapsedMilliseconds": 7.716834,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "outputBytes": 248132,
+          "route": "cacheHit",
+          "width": 1600
+        }
+      ],
+      "duplicates": [
+        124.64,
+        [
+          {
+            "elapsedMilliseconds": 118.989708,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "encoded",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 119.093291,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "coalesced",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 118.964125,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "coalesced",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 118.926958,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 248132,
+            "route": "coalesced",
+            "width": 1600
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 30,
+        "mse": 17.36088203125,
+        "psnr": 35.73508574844618
+      }
+    },
+    "alpha": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 800,
+        "outputBytes": 157060,
+        "peakRSSBytes": 45268992,
+        "samplesMilliseconds": [
+          118.486709,
+          117.984167,
+          117.804459
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 1200
+      },
+      "cold": [
+        [
+          151.1,
+          {
+            "elapsedMilliseconds": 145.169792,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          }
+        ],
+        [
+          150.52,
+          {
+            "elapsedMilliseconds": 144.379625,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          }
+        ],
+        [
+          148.94,
+          {
+            "elapsedMilliseconds": 143.085541,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          }
+        ]
+      ],
+      "warm": [
+        13.94,
+        {
+          "elapsedMilliseconds": 8.834375,
+          "format": "webp",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": false,
+          "outputBytes": 153662,
+          "route": "cacheHit",
+          "width": 1200
+        }
+      ],
+      "duplicates": [
+        149.7,
+        [
+          {
+            "elapsedMilliseconds": 143.954334,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "encoded",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 144.019416,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "coalesced",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 143.95025,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "coalesced",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 143.962917,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 153662,
+            "route": "coalesced",
+            "width": 1200
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 255,
+        "mse": 71.0512171875,
+        "psnr": 29.615088385863114
+      }
+    },
+    "large": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 3000,
+        "outputBytes": 3126068,
+        "peakRSSBytes": 201080832,
+        "samplesMilliseconds": [
+          820.251,
+          815.813208,
+          821.478959
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 4000
+      },
+      "cold": [
+        [
+          931.62,
+          {
+            "elapsedMilliseconds": 923.056667,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          }
+        ],
+        [
+          935.0,
+          {
+            "elapsedMilliseconds": 926.624375,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          }
+        ],
+        [
+          923.05,
+          {
+            "elapsedMilliseconds": 914.861458,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          }
+        ]
+      ],
+      "warm": [
+        18.96,
+        {
+          "elapsedMilliseconds": 13.371583,
+          "format": "webp",
+          "height": 3000,
+          "inputBytes": 7246309,
+          "keptOriginal": false,
+          "outputBytes": 3067254,
+          "route": "cacheHit",
+          "width": 4000
+        }
+      ],
+      "duplicates": [
+        950.38,
+        [
+          {
+            "elapsedMilliseconds": 942.008542,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "encoded",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 942.138875,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "coalesced",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 942.022417,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "coalesced",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 941.956333,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3067254,
+            "route": "coalesced",
+            "width": 4000
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 108,
+        "mse": 32.7913635,
+        "psnr": 32.97320885393587
+      }
+    }
+  },
+  "fast": {
+    "gradient": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 1000,
+        "outputBytes": 263916,
+        "peakRSSBytes": 22642688,
+        "samplesMilliseconds": [
+          33.119417,
+          29.260833,
+          27.627875
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 1600
+      },
+      "cold": [
+        [
+          54.18,
+          {
+            "elapsedMilliseconds": 48.182584,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "encoded",
+            "width": 1600
+          }
+        ],
+        [
+          54.3,
+          {
+            "elapsedMilliseconds": 48.51925,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "encoded",
+            "width": 1600
+          }
+        ],
+        [
+          54.71,
+          {
+            "elapsedMilliseconds": 48.873208,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "encoded",
+            "width": 1600
+          }
+        ]
+      ],
+      "warm": [
+        13.08,
+        {
+          "elapsedMilliseconds": 7.706375,
+          "format": "webp",
+          "height": 1000,
+          "inputBytes": 793316,
+          "keptOriginal": false,
+          "outputBytes": 244868,
+          "route": "cacheHit",
+          "width": 1600
+        }
+      ],
+      "duplicates": [
+        53.48,
+        [
+          {
+            "elapsedMilliseconds": 48.092458,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "coalesced",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 48.139291,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "coalesced",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 48.079583,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "encoded",
+            "width": 1600
+          },
+          {
+            "elapsedMilliseconds": 48.090167,
+            "format": "webp",
+            "height": 1000,
+            "inputBytes": 793316,
+            "keptOriginal": false,
+            "outputBytes": 244868,
+            "route": "coalesced",
+            "width": 1600
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 29,
+        "mse": 18.54031359375,
+        "psnr": 35.44963285272841
+      }
+    },
+    "alpha": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 800,
+        "outputBytes": 146504,
+        "peakRSSBytes": 34062336,
+        "samplesMilliseconds": [
+          22.414791,
+          22.561125,
+          22.825
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 1200
+      },
+      "cold": [
+        [
+          56.4,
+          {
+            "elapsedMilliseconds": 50.440916,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "encoded",
+            "width": 1200
+          }
+        ],
+        [
+          55.33,
+          {
+            "elapsedMilliseconds": 49.432791,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "encoded",
+            "width": 1200
+          }
+        ],
+        [
+          55.66,
+          {
+            "elapsedMilliseconds": 49.787625,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "encoded",
+            "width": 1200
+          }
+        ]
+      ],
+      "warm": [
+        13.81,
+        {
+          "elapsedMilliseconds": 8.621958,
+          "format": "webp",
+          "height": 800,
+          "inputBytes": 2480248,
+          "keptOriginal": false,
+          "outputBytes": 156894,
+          "route": "cacheHit",
+          "width": 1200
+        }
+      ],
+      "duplicates": [
+        56.64,
+        [
+          {
+            "elapsedMilliseconds": 51.004625,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "encoded",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 50.977292,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "coalesced",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 51.038333,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "coalesced",
+            "width": 1200
+          },
+          {
+            "elapsedMilliseconds": 50.976417,
+            "format": "webp",
+            "height": 800,
+            "inputBytes": 2480248,
+            "keptOriginal": false,
+            "outputBytes": 156894,
+            "route": "coalesced",
+            "width": 1200
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 255,
+        "mse": 71.31398541666667,
+        "psnr": 29.599056529840702
+      }
+    },
+    "large": {
+      "encode": {
+        "backend": "native-libwebp",
+        "height": 3000,
+        "outputBytes": 3388688,
+        "peakRSSBytes": 127713280,
+        "samplesMilliseconds": [
+          258.420375,
+          256.864042,
+          253.762333
+        ],
+        "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+        "width": 4000
+      },
+      "cold": [
+        [
+          352.08,
+          {
+            "elapsedMilliseconds": 344.676166,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "encoded",
+            "width": 4000
+          }
+        ],
+        [
+          349.06,
+          {
+            "elapsedMilliseconds": 341.593666,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "encoded",
+            "width": 4000
+          }
+        ],
+        [
+          356.18,
+          {
+            "elapsedMilliseconds": 348.297833,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "encoded",
+            "width": 4000
+          }
+        ]
+      ],
+      "warm": [
+        19.04,
+        {
+          "elapsedMilliseconds": 13.354417,
+          "format": "webp",
+          "height": 3000,
+          "inputBytes": 7246309,
+          "keptOriginal": false,
+          "outputBytes": 3302496,
+          "route": "cacheHit",
+          "width": 4000
+        }
+      ],
+      "duplicates": [
+        353.11,
+        [
+          {
+            "elapsedMilliseconds": 345.607917,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "coalesced",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 345.37825,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "coalesced",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 345.447,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "encoded",
+            "width": 4000
+          },
+          {
+            "elapsedMilliseconds": 345.433916,
+            "format": "webp",
+            "height": 3000,
+            "inputBytes": 7246309,
+            "keptOriginal": false,
+            "outputBytes": 3302496,
+            "route": "coalesced",
+            "width": 4000
+          }
+        ]
+      ],
+      "comparison": {
+        "maxChannelError": 109,
+        "mse": 33.84288275,
+        "psnr": 32.83613011551312
+      }
+    }
+  }
+}

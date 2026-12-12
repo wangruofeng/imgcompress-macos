@@ -31,7 +31,10 @@ struct EncodeMeasurement: Codable {
             exit(1)
         }
     }
-    static func run(_ args: [String]) async throws {
+    static func run(_ arguments: [String]) async throws {
+        let fast = arguments.first == "--fast-webp"
+        let args = fast ? Array(arguments.dropFirst()) : arguments
+        let method = fast ? 0 : 4
         guard let command = args.first else { throw BenchError.usage }
         switch command {
         case "generate":
@@ -61,11 +64,11 @@ struct EncodeMeasurement: Codable {
             let bytes = try Data(contentsOf: URL(fileURLWithPath: args[1]))
             let raster = Raster(rgba: Array(bytes), width: w, height: h)
             let destination = URL(fileURLWithPath: args[4])
-            try NativeCodec.encode(raster, to: destination, options: .init())
+            try NativeCodec.encode(raster, to: destination, options: .init(webpMethod: method))
             var samples: [Double] = []
             for _ in 0..<repeats {
                 let start = ContinuousClock.now
-                try NativeCodec.encode(raster, to: destination, options: .init())
+                try NativeCodec.encode(raster, to: destination, options: .init(webpMethod: method))
                 samples.append(milliseconds(start))
             }
             var usage = rusage(); getrusage(RUSAGE_SELF, &usage)
@@ -79,14 +82,14 @@ struct EncodeMeasurement: Codable {
             let destination = URL(fileURLWithPath: args[2])
             let engine = try CompressionEngine(configuration: .init(workspace: URL(fileURLWithPath: args[5])))
             let result = try await engine.compress(.init(input: URL(fileURLWithPath: args[1]), output: destination,
-                                                        options: .init(format: format, maxWidth: maxWidth), automaticFormat: args[3] == "auto"))
+                                                        options: .init(format: format, maxWidth: maxWidth, webpMethod: method), automaticFormat: args[3] == "auto"))
             try emit(result)
         case "batch":
             guard args.count == 5, let count = Int(args[3]), (1...200).contains(count), let jobs = Int(args[4]) else { throw BenchError.usage }
             let dir = URL(fileURLWithPath: args[2]); try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let engine = try CompressionEngine(configuration: .init(workspace: dir.appendingPathComponent("engine"), maxConcurrentJobs: jobs))
             let requests = (0..<count).map { i in
-                CompressionRequest(input: URL(fileURLWithPath: args[1]), output: dir.appendingPathComponent("\(i).webp"))
+                CompressionRequest(input: URL(fileURLWithPath: args[1]), output: dir.appendingPathComponent("\(i).webp"), options: .init(webpMethod: method))
             }
             let batch = try await engine.compressBatch(requests)
             let results = try batch.map { item -> CompressionResult in
@@ -113,7 +116,7 @@ struct EncodeMeasurement: Codable {
     enum BenchError: Error, LocalizedError {
         case usage
         var errorDescription: String? {
-            "用法：compression-bench generate DIR | encode-rgba INPUT W H OUTPUT REPEATS | compress INPUT OUTPUT auto|jpeg|png|webp MAX_WIDTH WORKSPACE | batch INPUT DIR COUNT JOBS | compare IMAGE_A IMAGE_B"
+            "用法：compression-bench [--fast-webp] generate DIR | encode-rgba INPUT W H OUTPUT REPEATS | compress INPUT OUTPUT auto|jpeg|png|webp MAX_WIDTH WORKSPACE | batch INPUT DIR COUNT JOBS | compare IMAGE_A IMAGE_B"
         }
     }
 }

@@ -1,0 +1,236 @@
+{
+  "chosen-fast-alpha": {
+    "backend": "native-libwebp",
+    "height": 800,
+    "outputBytes": 146504,
+    "peakRSSBytes": 33619968,
+    "samplesMilliseconds": [
+      16.792666,
+      16.484958,
+      16.72675
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1200
+  },
+  "chosen-fast-gradient": {
+    "backend": "native-libwebp",
+    "height": 1000,
+    "outputBytes": 263916,
+    "peakRSSBytes": 22921216,
+    "samplesMilliseconds": [
+      29.765625,
+      30.686,
+      29.300166
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1600
+  },
+  "chosen-fast-large": {
+    "backend": "native-libwebp",
+    "height": 3000,
+    "outputBytes": 3388688,
+    "peakRSSBytes": 127582208,
+    "samplesMilliseconds": [
+      258.712709,
+      255.288958,
+      263.013708
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 4000
+  },
+  "chosen-standard-alpha": {
+    "backend": "native-libwebp",
+    "height": 800,
+    "outputBytes": 157060,
+    "peakRSSBytes": 43876352,
+    "samplesMilliseconds": [
+      64.648583,
+      65.068792,
+      63.751959
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1200
+  },
+  "chosen-standard-gradient": {
+    "backend": "native-libwebp",
+    "height": 1000,
+    "outputBytes": 242544,
+    "peakRSSBytes": 28082176,
+    "samplesMilliseconds": [
+      101.327583,
+      100.935458,
+      101.327917
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1600
+  },
+  "chosen-standard-large": {
+    "backend": "native-libwebp",
+    "height": 3000,
+    "outputBytes": 3126068,
+    "peakRSSBytes": 252854272,
+    "samplesMilliseconds": [
+      840.678834,
+      828.3515,
+      828.220834
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 4000
+  },
+  "multi-fast-alpha": {
+    "backend": "native-libwebp",
+    "height": 800,
+    "outputBytes": 146504,
+    "peakRSSBytes": 33718272,
+    "samplesMilliseconds": [
+      16.968333,
+      17.211709,
+      17.017417
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1200
+  },
+  "multi-fast-gradient": {
+    "backend": "native-libwebp",
+    "height": 1000,
+    "outputBytes": 263916,
+    "peakRSSBytes": 22528000,
+    "samplesMilliseconds": [
+      28.631584,
+      28.678083,
+      29.349084
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1600
+  },
+  "multi-fast-large": {
+    "backend": "native-libwebp",
+    "height": 3000,
+    "outputBytes": 3388688,
+    "peakRSSBytes": 127631360,
+    "samplesMilliseconds": [
+      250.638709,
+      250.046083,
+      251.689792
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 4000
+  },
+  "multi-standard-alpha": {
+    "backend": "native-libwebp",
+    "height": 800,
+    "outputBytes": 157060,
+    "peakRSSBytes": 47349760,
+    "samplesMilliseconds": [
+      66.0375,
+      67.176542,
+      66.326709
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1200
+  },
+  "multi-standard-gradient": {
+    "backend": "native-libwebp",
+    "height": 1000,
+    "outputBytes": 242544,
+    "peakRSSBytes": 31096832,
+    "samplesMilliseconds": [
+      105.870209,
+      107.168541,
+      104.974667
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1600
+  },
+  "multi-standard-large": {
+    "backend": "native-libwebp",
+    "height": 3000,
+    "outputBytes": 3126068,
+    "peakRSSBytes": 248070144,
+    "samplesMilliseconds": [
+      818.338208,
+      812.798083,
+      824.151084
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 4000
+  },
+  "single-fast-alpha": {
+    "backend": "native-libwebp",
+    "height": 800,
+    "outputBytes": 146504,
+    "peakRSSBytes": 33980416,
+    "samplesMilliseconds": [
+      23.597333,
+      23.581292,
+      23.554291
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1200
+  },
+  "single-fast-gradient": {
+    "backend": "native-libwebp",
+    "height": 1000,
+    "outputBytes": 263916,
+    "peakRSSBytes": 22904832,
+    "samplesMilliseconds": [
+      29.2515,
+      28.999375,
+      29.5655
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1600
+  },
+  "single-fast-large": {
+    "backend": "native-libwebp",
+    "height": 3000,
+    "outputBytes": 3388688,
+    "peakRSSBytes": 127582208,
+    "samplesMilliseconds": [
+      264.051792,
+      264.115,
+      265.933
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 4000
+  },
+  "single-standard-alpha": {
+    "backend": "native-libwebp",
+    "height": 800,
+    "outputBytes": 157060,
+    "peakRSSBytes": 43024384,
+    "samplesMilliseconds": [
+      119.359292,
+      119.036792,
+      119.996541
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1200
+  },
+  "single-standard-gradient": {
+    "backend": "native-libwebp",
+    "height": 1000,
+    "outputBytes": 242544,
+    "peakRSSBytes": 28065792,
+    "samplesMilliseconds": [
+      101.746084,
+      101.859875,
+      101.838917
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 1600
+  },
+  "single-standard-large": {
+    "backend": "native-libwebp",
+    "height": 3000,
+    "outputBytes": 3126068,
+    "peakRSSBytes": 189595648,
+    "samplesMilliseconds": [
+      850.924084,
+      842.524125,
+      848.914083
+    ],
+    "version": "core-1-srgb8-imageio-Version 26.5.1 (Build 25F80)-webp-67072",
+    "width": 4000
+  }
+}

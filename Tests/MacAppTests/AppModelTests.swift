@@ -82,11 +82,13 @@ import AppKit
         model.outputFolder = root.appendingPathComponent("missing-folder")
         await model.exportResults()
         #expect(model.alert?.hasPrefix("无法导出结果") == true)
+        #expect(model.lastBatchFolder == nil)
         #expect(model.canExport && model.items.compactMap(\.output) == stagedOutputs)
         model.alert = nil
         model.outputFolder = root
         await model.exportResults()
         let exportedFolder = try #require(model.lastBatchFolder)
+        #expect(model.summary == "已导出 2 张图片")
         let outputs = model.items.compactMap(\.output)
         #expect(outputs == stagedOutputs.map { exportedFolder.appendingPathComponent($0.lastPathComponent) })
         for (staged, output) in zip(stagedOutputs, outputs) {
@@ -101,15 +103,13 @@ import AppKit
         await model.waitForCompletion()
         #expect(model.batchConcurrentJobs == 1 && model.batchDuration! > .zero)
         #expect(model.lastBatchFolder != nil && model.lastBatchFolder != exportedFolder)
-        #expect(model.summary == "已导出")
+        #expect(model.summary == "已导出 2 张图片")
         model.autoExport = false
-        model.bypassCache = true
         model.concurrentJobs = 8
         model.start(); await model.waitForCompletion()
         #expect(model.items.allSatisfy { $0.state == .done })
         #expect(model.items.map(\.input) == [a, b])
 
-        model.bypassCache = false
         model.start(); await model.waitForCompletion()
         let timing = model.batchTimingText
         model.remove([try #require(model.items.first).id])
@@ -146,15 +146,109 @@ import AppKit
 
         model.autoExport = true
         model.add([third]); try await awaitImport(model)
+        #expect(model.lastBatchFolder == nil)
         model.start(); await model.waitForCompletion()
         let newFolder = try #require(model.lastBatchFolder)
+        #expect(model.summary == "已导出 1 张图片")
         #expect(model.items[0].output == firstExport && model.items[1].output == secondExport)
         #expect(try FileManager.default.contentsOfDirectory(atPath: newFolder.path) == ["third.jpg"])
         #expect(!model.canExport)
     }
 
+    @Test func selectionCompressesAndAutoExportsOnlyRequestedImages() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let inputs = ["first.png", "second.png", "third.png"].map { root.appendingPathComponent($0) }
+        for input in inputs { try image(input) }
+        let model = AppModel(preferences: nil); defer { model.cleanup() }
+        model.add(inputs); try await awaitImport(model)
+        let ids = model.items.map(\.id)
+        model.start(only: [])
+        #expect(!model.isRunning && model.batchCount == 0)
+        model.format = .webp
+        model.start(only: [ids[1]]); await model.waitForCompletion()
+        #expect(model.batchCount == 1 && model.pendingCount == 2)
+        let untouched = try #require(model.items[1].output)
+        model.start(only: [ids[0]]); await model.waitForCompletion()
+        #expect(model.items[2].output == nil)
+        model.format = .jpeg
+        model.outputFolder = root
+        model.autoExport = true
+        model.start(only: [ids[0], ids[2]]); await model.waitForCompletion()
+        #expect(model.batchCount == 2 && model.doneCount == 2)
+        #expect(model.items[1].output == untouched && model.canExport)
+        #expect(try NativeCodec.inspect(untouched).format == .webp)
+        let folder = try #require(model.lastBatchFolder)
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: folder.path)) == ["first.jpg", "third.jpg"])
+        await model.exportResults()
+        #expect(model.summary == "已导出 1 张图片" && !model.canExport)
+        #expect(model.lastBatchFolder != folder)
+        #expect(try NativeCodec.inspect(#require(model.items[1].output)).format == .webp)
+    }
+
+    @Test func exportsOnlySelectedStagedResults() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let inputs = ["a.png", "b.png", "c.png", "d.png"].map { root.appendingPathComponent($0) }
+        for input in inputs { try image(input) }
+        let model = AppModel(preferences: nil); defer { model.cleanup() }
+        model.format = .webp
+        model.outputFolder = root
+        model.add(inputs); try await awaitImport(model)
+        let ids = model.items.map(\.id)
+        model.start(only: Set(ids.prefix(3))); await model.waitForCompletion()
+        await model.exportResults(only: [ids[3]])
+        #expect(model.lastBatchFolder == nil && model.canExport)
+
+        await model.exportResults(only: [ids[1]])
+        let first = try #require(model.lastBatchFolder)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: first.path) == ["b.webp"])
+        #expect(model.stagedOutputs(only: Set(ids)).count == 2 && model.canExport)
+        #expect(model.stagedOutputs(only: [ids[1], ids[3]]).isEmpty)
+
+        await model.exportResults(only: Set(ids))
+        let second = try #require(model.lastBatchFolder)
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: second.path)) == ["a.webp", "c.webp"])
+        #expect(model.items[1].output?.deletingLastPathComponent() == first)
+        #expect(model.items[3].output == nil && !model.canExport)
+    }
+
+    @Test func reexportsSelectionToAnotherFolderWithoutOverwriting() async throws {
+        let root = try root(); defer { try? FileManager.default.removeItem(at: root) }
+        let other = root.appendingPathComponent("other", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: false)
+        let a = root.appendingPathComponent("same.png"), b = other.appendingPathComponent("same.png")
+        try image(a); try image(b, value: 120)
+        let model = AppModel(preferences: nil); defer { model.cleanup() }
+        model.format = .webp
+        model.outputFolder = root
+        model.add([a, b]); try await awaitImport(model)
+        let ids = model.items.map(\.id)
+        model.start(only: [ids[0]]); await model.waitForCompletion()
+        await model.exportResults()
+        let original = try #require(model.items[0].output)
+        let bytes = try Data(contentsOf: original)
+        #expect(!model.canExport && model.selectedOutputs(Set(ids)) == [original])
+
+        await model.exportSelected([ids[0]], to: other)
+        let copy = try #require(model.items[0].output)
+        #expect(copy.deletingLastPathComponent().deletingLastPathComponent() == other)
+        #expect(try Data(contentsOf: copy) == bytes)
+        model.start(only: [ids[1]]); await model.waitForCompletion()
+        let staged = try #require(model.items[1].output)
+        let stagedBytes = try Data(contentsOf: staged)
+        await model.exportSelected([ids[0]], to: other)
+        #expect(model.canExport && model.items[1].output == staged)
+        await model.exportSelected(Set(ids), to: other)
+        let folder = try #require(model.lastBatchFolder)
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: folder.path)) == ["same.webp", "same-2.webp"])
+        #expect(try Data(contentsOf: original) == bytes)
+        #expect(try Data(contentsOf: copy) == bytes)
+        #expect(try Data(contentsOf: #require(model.items[1].output)) == stagedBytes)
+        #expect(model.outputFolder == root && !model.canExport)
+    }
+
     @Test func automaticConcurrencyUsesCPUAndBatchSize() {
-        #expect(AppModel.automaticJobLimit(cpuCount: 14, imageCount: 452) == 8)
+        #expect(AppModel.automaticJobLimit(cpuCount: 14, imageCount: 452) == 14)
+        #expect(AppModel.automaticJobLimit(cpuCount: 32, imageCount: 452) == 16)
         #expect(AppModel.automaticJobLimit(cpuCount: 8, imageCount: 452) == 4)
         #expect(AppModel.automaticJobLimit(cpuCount: 4, imageCount: 452) == 2)
         #expect(AppModel.automaticJobLimit(cpuCount: 14, imageCount: 1) == 1)
@@ -226,12 +320,10 @@ import AppKit
             #expect(item.inputFormat == .png && item.dimensions == "32 × 24")
             #expect(try NativeCodec.decode(item.input).rgba == NativeCodec.decode(input).rgba)
             let cache = item.input.deletingLastPathComponent().appendingPathComponent("cache")
-            let cachedFile = cache.appendingPathComponent("cached-image")
-            try png.write(to: cachedFile)
+            #expect(!FileManager.default.fileExists(atPath: cache.path))
             model.clear()
             #expect(model.items.isEmpty)
             #expect(!FileManager.default.fileExists(atPath: item.input.path))
-            #expect(try FileManager.default.contentsOfDirectory(atPath: cache.path).isEmpty)
         }
         let second = root.appendingPathComponent("second.png"); try image(second)
         pasteboard.clearContents()

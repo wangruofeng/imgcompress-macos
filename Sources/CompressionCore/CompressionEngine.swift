@@ -90,7 +90,7 @@ public actor CompressionEngine {
     private let configuration: EngineConfiguration
     private let gate: ResourceGate
     private let inspectGate = ResourceGate(maxJobs: 2, budget: 8 << 20)
-    private let cache: DiskCache
+    private let cache: DiskCache?
     private var flights: [String: Flight] = [:]
 
     public init(configuration: EngineConfiguration) throws {
@@ -99,7 +99,8 @@ public actor CompressionEngine {
         self.configuration = configuration
         self.gate = ResourceGate(maxJobs: configuration.maxConcurrentJobs, budget: configuration.memoryBudget)
         try FileManager.default.createDirectory(at: configuration.workspace, withIntermediateDirectories: true)
-        self.cache = try DiskCache(directory: configuration.workspace.appendingPathComponent("cache"), limit: configuration.cacheLimit)
+        self.cache = configuration.cacheLimit == 0 ? nil : try DiskCache(
+            directory: configuration.workspace.appendingPathComponent("cache"), limit: configuration.cacheLimit)
     }
 
     /// 调整编码并发上限；不清除缓存。降低上限时，已运行任务完成后再释放容量。
@@ -179,7 +180,7 @@ public actor CompressionEngine {
         } else {
             flightID = UUID()
             joined = false
-            let cache = self.cache, gate = self.gate
+            let cache = request.useCache ? self.cache : nil, gate = self.gate
             task = Task.detached {
                 defer { try? FileManager.default.removeItem(at: prepared.snapshot) }
                 let bytes = prepared.info.pixels * 24 + prepared.info.bytes * 2 + (16 << 20)
@@ -188,13 +189,13 @@ public actor CompressionEngine {
                     try Task.checkCancellation()
                     let artifact: Artifact
                     let route: ProcessingRoute
-                    if request.useCache, let hit = await cache.materialize(key, to: root.appendingPathComponent(UUID().uuidString + ".result")) {
+                    if let cache, let hit = await cache.materialize(key, to: root.appendingPathComponent(UUID().uuidString + ".result")) {
                         artifact = hit
                         route = .cacheHit
                     } else {
                         artifact = try Self.run(prepared, options: prepared.options, root: root)
                         route = .encoded
-                        if request.useCache {
+                        if let cache {
                             // 缓存是可丢弃的优化；缓存写失败不让成功编码失败。
                             try? await cache.store(artifact, key: key)
                         }
@@ -260,10 +261,11 @@ public actor CompressionEngine {
             let info = try NativeCodec.inspect(snapshot)
             let hash = try Files.digest(snapshot)
             let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-            let resolved = request.automaticFormatPreference.map {
+            var resolved = request.automaticFormatPreference.map {
                 AutomaticFormatPolicy.options(for: info, quality: request.options.quality,
                                               maxWidth: request.options.maxWidth, preference: $0)
             } ?? request.options
+            if resolved.format == .webp { resolved.webpMethod = request.options.webpMethod }
             try resolved.validate()
             let policyKey: String
             switch request.automaticFormatPreference {
@@ -280,7 +282,7 @@ public actor CompressionEngine {
         let url = root.appendingPathComponent(UUID().uuidString + ".result")
         do {
             try Task.checkCancellation()
-            let raster = try NativeCodec.decode(prepared.snapshot, maxWidth: options.maxWidth, flatten: options.format == .jpeg)
+            let raster = try NativeCodec.decodeSnapshot(prepared.snapshot, info: prepared.info, maxWidth: options.maxWidth, flatten: options.format == .jpeg)
             try Task.checkCancellation()
             try NativeCodec.encode(raster, to: url, options: options)
             try Task.checkCancellation()
@@ -296,10 +298,10 @@ public actor CompressionEngine {
             if prepared.automaticFormat && noResize && info.bytes >= source.bytes {
                 try FileManager.default.removeItem(at: url)
                 try FileManager.default.copyItem(at: prepared.snapshot, to: url)
-                return Artifact(url: url, digest: try Files.digest(url), width: orientedWidth, height: orientedHeight,
+                return Artifact(url: url, width: orientedWidth, height: orientedHeight,
                                 bytes: source.bytes, format: source.format, keptOriginal: true)
             }
-            return Artifact(url: url, digest: try Files.digest(url), width: info.width, height: info.height,
+            return Artifact(url: url, width: info.width, height: info.height,
                             bytes: info.bytes, format: info.format, keptOriginal: false)
         } catch { try? FileManager.default.removeItem(at: url); throw error }
     }

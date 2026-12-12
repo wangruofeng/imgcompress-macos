@@ -159,7 +159,7 @@ public enum CLI {
         let directory = outputRoot.appendingPathComponent("ImgCompress-" + UUID().uuidString)
         try fm.createDirectory(at: directory, withIntermediateDirectories: false)
         let budget = max(512 << 20, min(1536 << 20, Int(ProcessInfo.processInfo.physicalMemory / 8)))
-        let engine = try CompressionEngine(configuration: .init(workspace: workspace, maxConcurrentJobs: options.jobs, memoryBudget: budget))
+        let engine = try CompressionEngine(configuration: .init(workspace: workspace, maxConcurrentJobs: options.jobs, memoryBudget: budget, cacheLimit: 0))
         let format = ImageFormat(rawValue: options.format) ?? .webp
         let preference = options.automaticFormatPreference
         let encodeOptions = EncodeOptions(format: format, quality: options.quality,

@@ -34,6 +34,18 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
         #expect(try NativeCodec.inspect(output).format == format)
         #expect(result.outputBytes > 0 && result.route == .encoded)
     }
+    @Test func automaticWebPSeparatesSpeedModes() async throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let input = try fixture(root, alpha: true), compressor = try engine(root)
+        for (index, method) in [4, 0, 0].enumerated() {
+            let output = root.appendingPathComponent("mode-\(index).auto")
+            let result = try await compressor.compress(.init(input: input, output: output,
+                options: .init(maxWidth: 48, webpMethod: method), automaticFormat: true))
+            #expect(result.route == (index == 2 ? .cacheHit : .encoded))
+            #expect(result.width == 48 && result.format == .webp)
+        }
+    }
+
     @Test func losslessDecodedPixels() async throws {
         let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
         let input = try fixture(root, alpha: true), output = root.appendingPathComponent("out.webp")
@@ -82,10 +94,11 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
             let result = try await core.compress(.init(input: input, output: root.appendingPathComponent(name + ".webp")))
             #expect(result.route == .encoded)
         }
+        #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("engine/cache").path))
     }
     @Test func deduplicatesConcurrentWork() async throws {
         let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
-        let input = try fixture(root, width: 1200, height: 800), core = try engine(root)
+        let input = try fixture(root, width: 1200, height: 800), core = try engine(root, cache: 0)
         let routes = try await withThrowingTaskGroup(of: ProcessingRoute.self) { group in
             for i in 0..<8 {
                 group.addTask {
@@ -268,6 +281,42 @@ private func engine(_ root: URL, memory: Int = 512 << 20, cache: Int = 512 << 20
         #expect(output.rgba != original.rgba)
         #expect(stride(from: 3, to: pixels.count, by: 4).allSatisfy { original.rgba[$0] == output.rgba[$0] })
     }
+    @Test func parallelWebPPreservesAlpha() throws {
+        let root = try workspace(); defer { try? FileManager.default.removeItem(at: root) }
+        let input = try fixture(root, width: 512, height: 512, alpha: true)
+        let raster = try NativeCodec.decode(input)
+        for method in [0, 4] {
+            let file = root.appendingPathComponent("alpha-\(method).webp")
+            try NativeCodec.encode(raster, to: file, options: .init(webpMethod: method))
+            let decoded = try NativeCodec.decode(file)
+            try #require(decoded.rgba.count == raster.rgba.count)
+            #expect(stride(from: 3, to: raster.rgba.count, by: 4).allSatisfy { raster.rgba[$0] == decoded.rgba[$0] })
+        }
+    }
+
+    @Test func cancellingHeadAdmitsNextJobWithoutRelease() async throws {
+        let gate = ResourceGate(maxJobs: 2, budget: 100)
+        try await gate.acquire(80)
+        let first = Task { try await gate.acquire(50) }
+        for _ in 0..<100 {
+            if await gate.queue.count == 1 { break }
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        let second = Task { try await gate.acquire(20) }
+        for _ in 0..<100 {
+            if await gate.queue.count == 2 { break }
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        #expect(await gate.queue.count == 2)
+        first.cancel()
+        await #expect(throws: CancellationError.self) { try await first.value }
+        #expect(await gate.bytes == 100)
+        await gate.release(80)
+        try await second.value
+        await gate.release(20)
+        #expect(await gate.bytes == 0)
+    }
+
     @Test func adjustsConcurrencyWithoutDroppingMemoryLimit() async throws {
         let gate = ResourceGate(maxJobs: 1, budget: 100)
         try await gate.acquire(40)
