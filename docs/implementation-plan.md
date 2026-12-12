@@ -1,4 +1,6 @@
-# 第一阶段实施与验收计划
+# 第一阶段实施与验收计划（历史）
+
+适用于项目早期核心阶段。现役安装与开发说明见 [README](../README.md)。
 
 1. 建立独立 Swift Package，隔离 ImageCodecs、CompressionCore 和基准入口。
 2. 接通静态 JPEG/PNG/WebP，锁定并静态编译 libwebp，避免 Homebrew 运行时依赖。

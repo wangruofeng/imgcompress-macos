@@ -1,4 +1,6 @@
-# Mac App 0.1.0 验收
+# 早期 Mac App 验收记录
+
+本文记录公开发布前的验收。现役安装包和性能数据见 [README](../README.md)。
 
 2026-12-11，北京时间。实际验证环境：Apple Silicon，macOS 15.7.7。部署目标 macOS 14；Intel 和 macOS 14 真机未验证。
 
