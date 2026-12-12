@@ -2,7 +2,7 @@
   <img src="docs/screenshots/imgcompress-logo.png" width="112" height="112" alt="ImgCompress 应用图标">
 </p>
 
-<h1 align="center">ImgCompress</h1>
+<h1 align="center">ImgCompress Native (macOS)</h1>
 
 <p align="center">离线 macOS 图片压缩工具，支持批量处理静态 JPEG、PNG 和 WebP。</p>
 
@@ -20,8 +20,8 @@
 
 ## 其他版本
 
-- **网页版**：无需安装，打开浏览器即可压缩图片。[在线体验](https://img-compress.wangruofeng007.com/) · [网页端源码](https://github.com/wangruofeng/img-compress)
-- **MyGo 跨平台版**：适合 Windows 用户，也提供 macOS 安装包。Linux 及其他平台请以发行页和构建说明为准。[项目与构建说明](https://github.com/wangruofeng/imgcompress) · [下载安装包](https://github.com/wangruofeng/imgcompress/releases/latest)
+- **ImgCompress Web**：无需安装，打开浏览器即可压缩图片。[在线体验](https://img-compress.wangruofeng007.com/) · [网页端源码](https://github.com/wangruofeng/imgcompress-web)
+- **ImgCompress Desktop（Windows / macOS）**：适合 Windows 用户，也提供 macOS 安装包。Linux 及其他平台请以发行页和构建说明为准。[项目与构建说明](https://github.com/wangruofeng/imgcompress-desktop) · [下载安装包](https://github.com/wangruofeng/imgcompress-desktop/releases/latest)
 
 ## 项目案例与功能演示
 
