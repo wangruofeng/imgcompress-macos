@@ -2,9 +2,19 @@
 
 离线 macOS 图片压缩工具，支持批量处理静态 JPEG、PNG 和 WebP。作者 wangruofeng。源码以 MIT 许可开放，提供原生界面和命令行工具。
 
+## 项目案例与功能演示
+
+| 导入与压缩设置 | 批量图片队列 |
+| --- | --- |
+| ![导入界面与压缩设置](docs/screenshots/imgcompress-0.0.2-import.png) | ![453 张图片的批量队列](docs/screenshots/imgcompress-0.0.2-queue.png) |
+| 拖入、选择或粘贴图片，可调整输出格式、画质、尺寸与并发。 | 示例队列包含 453 张图片，总体积 717.9 MB。 |
+| **批量压缩结果** | **压缩前后对比** |
+| ![批量压缩完成后的体积和耗时](docs/screenshots/imgcompress-0.0.2-results.png) | ![原图与压缩结果的滑动对比](docs/screenshots/imgcompress-0.0.2-comparison.png) |
+| 本次演示耗时 18.90 秒，总体积从 717.9 MB 降至 43.7 MB，减少 93.9%。 | 支持滑动或并排查看。本例保持原尺寸，PNG 从 1.3 MB 压到 56 KB 的 WebP。 |
+
 ## 安装
 
-从 [GitHub Release](https://github.com/wangruofeng/imgcompress-macos/releases/latest) 下载最新版 的 DMG，将 **ImgCompress.app** 拖入「应用程序」。需要 macOS 14 或更新版本及 Apple Silicon。
+从 [GitHub Release](https://github.com/wangruofeng/imgcompress-macos/releases/latest) 下载最新版 DMG，将 **ImgCompress.app** 拖入「应用程序」。需要 macOS 14 或更新版本及 Apple Silicon。
 
 安装包使用 ad-hoc 签名，未经过 Apple 公证。若系统拦截，确认来源后可在「系统设置 → 隐私与安全性」选择「仍要打开」。
 
