@@ -1,6 +1,22 @@
-# ImgCompress
+<p align="center">
+  <img src="docs/screenshots/imgcompress-logo.png" width="112" height="112" alt="ImgCompress 应用图标">
+</p>
 
-离线 macOS 图片压缩工具，支持批量处理静态 JPEG、PNG 和 WebP。作者 wangruofeng。源码以 MIT 许可开放，提供原生界面和命令行工具。
+<h1 align="center">ImgCompress</h1>
+
+<p align="center">离线 macOS 图片压缩工具，支持批量处理静态 JPEG、PNG 和 WebP。</p>
+
+<p align="center">
+  <a href="https://github.com/wangruofeng/imgcompress-macos/releases/latest"><img src="https://img.shields.io/github/v/release/wangruofeng/imgcompress-macos?style=flat-square&amp;label=Release&amp;color=007AFF" alt="最新版本"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-555B65?style=flat-square&amp;logo=apple" alt="macOS 14 或更新版本，Apple Silicon"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E4A318?style=flat-square" alt="MIT 许可证"></a>
+</p>
+
+<p align="center">
+  <a href="#安装">下载与安装</a> ·
+  <a href="docs/cli.md">CLI 用法</a> ·
+  <a href="benchmarks/throughput-2026-12-12.md">性能实测</a>
+</p>
 
 ## 项目案例与功能演示
 
