@@ -25,13 +25,32 @@
 
 ## 项目案例与功能演示
 
-| 导入与压缩设置 | 批量图片队列 |
-| --- | --- |
-| ![导入界面与压缩设置](docs/screenshots/imgcompress-0.0.2-import.png) | ![453 张图片的批量队列](docs/screenshots/imgcompress-0.0.2-queue.png) |
-| 拖入、选择或粘贴图片，可调整输出格式、画质、尺寸与并发。 | 示例队列包含 453 张图片，总体积 717.9 MB。 |
-| **批量压缩结果** | **压缩前后对比** |
-| ![批量压缩完成后的体积和耗时](docs/screenshots/imgcompress-0.0.2-results.png) | ![原图与压缩结果的滑动对比](docs/screenshots/imgcompress-0.0.2-comparison.png) |
-| 本次演示耗时 18.90 秒，总体积从 717.9 MB 降至 43.7 MB，减少 93.9%。 | 支持滑动或并排查看。本例保持原尺寸，PNG 从 1.3 MB 压到 56 KB 的 WebP。 |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/screenshots/imgcompress-0.0.2-import.png" alt="导入界面与压缩设置" width="100%"><br>
+      <strong>导入与压缩设置</strong><br>
+      拖入、选择或粘贴图片，可调整输出格式、画质、尺寸与并发。
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/screenshots/imgcompress-0.0.2-queue.png" alt="453 张图片的批量队列" width="100%"><br>
+      <strong>批量图片队列</strong><br>
+      示例队列包含 453 张图片，总体积 717.9 MB。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/screenshots/imgcompress-0.0.2-results.png" alt="批量压缩完成后的体积和耗时" width="100%"><br>
+      <strong>批量压缩结果</strong><br>
+      本次演示耗时 18.90 秒，总体积从 717.9 MB 降至 43.7 MB，减少 93.9%。
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/screenshots/imgcompress-0.0.2-comparison.png" alt="原图与压缩结果的滑动对比" width="100%"><br>
+      <strong>压缩前后对比</strong><br>
+      支持滑动或并排查看。本例保持原尺寸，PNG 从 1.3 MB 压到 56 KB 的 WebP。
+    </td>
+  </tr>
+</table>
 
 ## 安装
 
