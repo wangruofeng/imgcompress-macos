@@ -18,6 +18,11 @@
   <a href="benchmarks/throughput-2026-12-12.md">性能实测</a>
 </p>
 
+## 其他版本
+
+- **网页版**：无需安装，打开浏览器即可压缩图片。[在线体验](https://img-compress.wangruofeng007.com/) · [网页端源码](https://github.com/wangruofeng/img-compress)
+- **MyGo 跨平台版**：适合 Windows 用户，也提供 macOS 安装包。Linux 及其他平台请以发行页和构建说明为准。[项目与构建说明](https://github.com/wangruofeng/imgcompress) · [下载安装包](https://github.com/wangruofeng/imgcompress/releases/latest)
+
 ## 项目案例与功能演示
 
 | 导入与压缩设置 | 批量图片队列 |
